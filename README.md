@@ -25,7 +25,7 @@
 Requires Docker with the Compose plugin.
 
 ```bash
-git clone https://github.com/<your-username>/rembg-studio.git
+git clone https://github.com/shirshak007/rembg-studio.git
 cd rembg-studio
 cp .env.example .env
 docker compose up -d --build
