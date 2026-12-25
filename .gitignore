@@ -1,0 +1,18 @@
+# Secrets and local settings
+.env
+
+# Downloaded models and virtual environments
+models/
+venv/
+.venv/
+
+# Python cache and logs
+__pycache__/
+*.pyc
+*.log
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

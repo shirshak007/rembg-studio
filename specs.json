@@ -1,0 +1,121 @@
+[
+  {
+    "id": "us",
+    "short": "USA 2×2\"",
+    "name": "USA — 2×2 in (51×51 mm)",
+    "w": 50.8,
+    "h": 50.8,
+    "headMin": 25.4,
+    "headMax": 34.9,
+    "headDef": 30,
+    "eyeBotMin": 28.6,
+    "eyeBotMax": 34.9,
+    "eyeFromTopMm": 19.25,
+    "note": "Head 25–35 mm (1–1⅜ in). Eyes 28.6–34.9 mm from bottom. Plain white/off-white background."
+  },
+  {
+    "id": "in",
+    "short": "India 35×45",
+    "name": "India — Passport 35×45 mm",
+    "w": 35,
+    "h": 45,
+    "headMin": 31,
+    "headMax": 36,
+    "headDef": 34,
+    "crownTopRatio": 0.105,
+    "note": "Head ~70–80% of frame (31–36 mm). Plain white background recommended."
+  },
+  {
+    "id": "eu",
+    "short": "Schengen",
+    "name": "Schengen / EU — 35×45 mm",
+    "w": 35,
+    "h": 45,
+    "headMin": 31,
+    "headMax": 36,
+    "headDef": 34,
+    "crownTopRatio": 0.105,
+    "note": "Head 70–80% of height (32–36 mm). Light grey/blue or white background."
+  },
+  {
+    "id": "uk",
+    "short": "UK 35×45",
+    "name": "UK — 35×45 mm",
+    "w": 35,
+    "h": 45,
+    "headMin": 29,
+    "headMax": 34,
+    "headDef": 31.5,
+    "crownTopRatio": 0.115,
+    "note": "Crown-to-chin 29–34 mm. Plain light-grey or cream background, no shadows."
+  },
+  {
+    "id": "in2",
+    "short": "India Visa",
+    "name": "India — Visa 2×2 in (51×51 mm)",
+    "w": 50.8,
+    "h": 50.8,
+    "headMin": 25.4,
+    "headMax": 34.9,
+    "headDef": 31,
+    "eyeBotMin": 28.6,
+    "eyeBotMax": 34.9,
+    "eyeFromTopMm": 19.25,
+    "note": "US-style 2×2 in. Plain white/light background; full face, eyes open."
+  },
+  {
+    "id": "au",
+    "short": "Australia",
+    "name": "Australia — 35×45 mm",
+    "w": 35,
+    "h": 45,
+    "headMin": 32,
+    "headMax": 36,
+    "headDef": 34,
+    "crownTopRatio": 0.105,
+    "note": "Face (chin to crown) 32–36 mm. Plain light/white background."
+  },
+  {
+    "id": "jp",
+    "short": "Japan",
+    "name": "Japan — 35×45 mm",
+    "w": 35,
+    "h": 45,
+    "headMin": 32,
+    "headMax": 36,
+    "headDef": 34,
+    "crownTopRatio": 0.1,
+    "note": "Head 32–36 mm, ~4–6 mm space above head. Plain background."
+  },
+  {
+    "id": "ca",
+    "short": "Canada",
+    "name": "Canada — 50×70 mm",
+    "w": 50,
+    "h": 70,
+    "headMin": 31,
+    "headMax": 36,
+    "headDef": 34,
+    "crownTopRatio": 0.155,
+    "note": "Crown-to-chin 31–36 mm. Plain white/light background."
+  },
+  {
+    "id": "cn",
+    "short": "China Visa",
+    "name": "China — Visa 33×48 mm",
+    "w": 33,
+    "h": 48,
+    "headMin": 28,
+    "headMax": 33,
+    "headDef": 31,
+    "crownTopRatio": 0.105,
+    "note": "Head 28–33 mm, head width 15–22 mm. White background."
+  },
+  {
+    "id": "custom",
+    "short": "Custom",
+    "name": "Custom Dimensions…",
+    "custom": true,
+    "note": "Enter custom millimeter dimensions below."
+  }
+]

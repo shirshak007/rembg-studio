@@ -1,0 +1,2489 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rembg-studio: browser and self-hosted rembg for passport photos</title>
+<meta name="description" content="rembg-studio: browser and self-hosted rembg for passport photos. Free passport and visa photo editor with automatic face framing, 2x2 in and 35x45 mm presets, 300/600 DPI export, and private background removal. Choose on-device AI, your own rembg server, or remove.bg.">
+<meta name="keywords" content="rembg, rembg-studio, background removal, passport photo, visa photo, biometric photo, 2x2 photo, 35x45mm passport photo, self-hosted photo editor, browser background remover">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="rembg-studio: browser and self-hosted rembg for passport photos">
+<meta property="og:description" content="Free passport and visa photo editor with automatic framing, background removal in the browser or on your own rembg server, and 300/600 DPI export.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="rembg-studio">
+<meta name="twitter:description" content="Browser and self-hosted rembg for passport and visa photos.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "rembg-studio",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "All",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "Browser and self-hosted rembg for passport and visa photos: automatic framing, background removal, 300/600 DPI export, and 4x6/A4 printable sheets.",
+}
+</script>
+<style>
+:root{
+  --bg:#090b10; --bg1:#11141d; --bg2:#181c28; --bg3:#212636; --bg4:#2c3347;
+  --fg:#f4f6fb; --muted:#8c94ab; --border:#272d3f; --border-hi:#3a435e;
+  --accent:#4f8cff; --accent2:#3570e2; --accent-soft:rgba(79,140,255,.15);
+  --ok:#2ecc71; --ok-soft:rgba(46,204,113,.14);
+  --bad:#ff5c5c; --bad-soft:rgba(255,92,92,.14);
+  --warn:#f5b041; --warn-soft:rgba(245,176,65,.14);
+  --glass:rgba(24,28,40,.84);
+  --checker-a:#262b3b; --checker-b:#1c202d;
+  --shadow:0 12px 36px rgba(0,0,0,.5);
+}
+html[data-theme="light"]{
+  --bg:#eef1f6; --bg1:#ffffff; --bg2:#f7f9fc; --bg3:#edf0f6; --bg4:#e0e5f0;
+  --fg:#141824; --muted:#5e667d; --border:#dce1ed; --border-hi:#c2cadb;
+  --accent:#2563eb; --accent2:#1d4ed8; --accent-soft:rgba(37,99,235,.11);
+  --ok:#16a34a; --ok-soft:rgba(22,163,74,.11);
+  --bad:#dc2626; --bad-soft:rgba(220,38,38,.11);
+  --warn:#d97706; --warn-soft:rgba(217,119,6,.11);
+  --glass:rgba(255,255,255,.88);
+  --checker-a:#e2e6f0; --checker-b:#f4f6fa;
+  --shadow:0 10px 30px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;font-size:13px;color:var(--fg);background:var(--bg);-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:920px){body{overflow:auto;height:auto}}
+
+button,input,select{font-family:inherit;font-size:inherit;color:var(--fg)}
+button{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;transition:all .14s ease;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover:not(:disabled){background:var(--bg4);border-color:var(--border-hi)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 10px rgba(79,140,255,.3)}
+button.primary:hover:not(:disabled){background:var(--accent2);border-color:var(--accent2)}
+button.ghost{background:transparent;border-color:transparent}
+button.ghost:hover:not(:disabled){background:var(--bg3)}
+button.sm{padding:5px 9px;font-size:12px;border-radius:7px}
+button:disabled{opacity:.4;cursor:not-allowed}
+
+select,input[type=number],input[type=text],input[type=password]{background:var(--bg2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 10px;width:100%;outline:none;transition:border-color .14s}
+select:focus,input:focus{border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;margin:0}
+#nameLeft[readonly]{background:var(--bg1);border-style:dashed;color:var(--muted);cursor:default}
+
+/* Top Command Bar */
+.topbar{height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:var(--bg1);border-bottom:1px solid var(--border);flex-shrink:0;z-index:30}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7c5cff);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;letter-spacing:-.02em}
+.brand-title{font-weight:700;font-size:14.5px;letter-spacing:-.01em;margin:0}
+.navPills{display:flex;background:var(--bg2);padding:3px;border-radius:9px;border:1px solid var(--border);gap:2px}
+.navPills button{border:0;background:transparent;padding:5px 13px;border-radius:6px;color:var(--muted);font-weight:600;font-size:12.5px}
+.navPills button:hover{color:var(--fg)}
+.navPills button.active{background:var(--bg4);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.topRight{margin-left:auto;display:flex;align-items:center;gap:10px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--border);background:var(--bg2)}
+.badge.ok{color:var(--ok);background:var(--ok-soft);border-color:rgba(46,204,113,.3)}
+.badge.warn{color:var(--warn);background:var(--warn-soft);border-color:rgba(245,176,65,.3)}
+.badge.bad{color:var(--bad);background:var(--bad-soft);border-color:rgba(255,92,92,.3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+#statusTxt{font-size:12px;color:var(--muted);max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Studio Shell */
+.workspace{display:grid;grid-template-columns:1fr 350px;flex:1 1 auto;min-height:0}
+@media(max-width:920px){.workspace{grid-template-columns:1fr}}
+
+/* Center Spatial Stage */
+.stageArea{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;min-height:460px;overflow:hidden;
+  background-image:radial-gradient(var(--border) 1px, transparent 1px);background-size:20px 20px}
+body[data-mode="single"] .viewBatch, body[data-mode="single"] .viewSheet{display:none!important}
+body[data-mode="batch"] .viewSingle, body[data-mode="batch"] .viewSheet{display:none!important}
+body[data-mode="sheet"] .viewSingle, body[data-mode="sheet"] .viewBatch{display:none!important}
+
+/* Hero Dropzone */
+.heroDrop{width:100%;max-width:480px;background:var(--bg1);border:2px dashed var(--border-hi);border-radius:18px;padding:42px 28px;text-align:center;box-shadow:var(--shadow);transition:all .18s ease;cursor:pointer}
+.heroDrop:hover,.heroDrop.over{border-color:var(--accent);background:var(--bg2);transform:translateY(-2px)}
+.heroIcon{width:56px;height:56px;margin:0 auto 14px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:26px}
+.heroTitle{font-size:17px;font-weight:700;margin-bottom:6px}
+.heroSub{color:var(--muted);line-height:1.5;margin-bottom:18px}
+.heroActions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* Active Canvas Viewport */
+.canvasViewport{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%}
+.frameShell{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi);box-shadow:0 18px 50px rgba(0,0,0,.55);
+  background:conic-gradient(var(--checker-a) 25%,var(--checker-b) 0 50%,var(--checker-a) 0 75%,var(--checker-b) 0) 0 0/18px 18px;
+  touch-action:none;user-select:none}
+.frameShell canvas{display:block}
+#preview{cursor:grab}
+#preview.dragging{cursor:grabbing}
+#preview.mode-zoom{cursor:ns-resize}
+#preview.mode-rotate{cursor:ew-resize}
+#preview.brushing{cursor:crosshair}
+#guides{position:absolute;inset:0;pointer-events:none}
+
+/* Split Wipe Divider */
+.splitBar{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6);cursor:ew-resize;z-index:12;transform:translateX(-1px)}
+.splitKnob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:#fff;color:#111;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+
+/* Floating HUD Cards */
+.hudTopLeft{position:absolute;top:14px;left:14px;display:flex;gap:8px;align-items:center;z-index:15}
+.hudTopRight{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:15}
+.hudCard{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:10px;padding:7px 11px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.hudBottomLeft{position:absolute;bottom:14px;left:14px;z-index:15;display:flex;align-items:flex-end;gap:10px}
+.miniOrig{position:relative;width:88px;border-radius:9px;overflow:hidden;border:1px solid var(--border-hi);background:var(--bg1);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.miniOrig img{display:block;width:100%;max-height:116px;object-fit:contain}
+.miniOrig canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* Floating Dock Toolbar */
+.floatingDock{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(14px);
+  border:1px solid var(--border-hi);border-radius:12px;padding:5px;display:flex;align-items:center;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:20;flex-wrap:wrap;justify-content:center}
+.dockSep{width:1px;height:20px;background:var(--border);margin:0 3px}
+.floatingDock button{border:0;background:transparent;padding:6px 10px;border-radius:8px;font-size:12px;color:var(--muted)}
+.floatingDock button:hover{color:var(--fg);background:var(--bg3)}
+.floatingDock button.active{background:var(--accent);color:#fff}
+
+/* Right Tabbed Inspector Rail */
+.inspector{background:var(--bg1);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.inspTabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.inspTab{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:11px 4px;font-size:11.5px;font-weight:600;color:var(--muted);flex-direction:column;gap:3px}
+.inspTab:hover{color:var(--fg);background:var(--bg3)}
+.inspTab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--bg1)}
+.inspBody{padding:16px;overflow-y:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:16px}
+.pane{display:none;flex-direction:column;gap:15px}
+.pane.active{display:flex}
+
+.secLabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.field{display:flex;flex-direction:column;gap:5px}
+.sliderRow{display:flex;align-items:center;gap:10px}
+.sliderRow .val{min-width:54px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;font-weight:600}
+.chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px}
+.chk input{width:auto;accent-color:var(--accent)}
+.note{font-size:11.5px;color:var(--muted);line-height:1.45}
+.note code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:11px;border:1px solid var(--border)}
+
+/* Country Preset Grid */
+.presetGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.presetBtn{flex-direction:column;align-items:flex-start;padding:8px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;text-align:left;gap:2px}
+.presetBtn:hover{border-color:var(--border-hi);background:var(--bg3)}
+.presetBtn.active{border-color:var(--accent);background:var(--accent-soft)}
+.presetBtn .pName{font-weight:700;font-size:12px;color:var(--fg)}
+.presetBtn .pDim{font-size:11px;color:var(--muted)}
+
+/* Backdrop Swatches */
+.swatchGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.swatch{aspect-ratio:1;border-radius:8px;border:2px solid var(--border);cursor:pointer;transition:transform .12s}
+.swatch:hover{transform:scale(1.08)}
+.swatch.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--bg1), 0 0 0 4px var(--accent)}
+
+/* Biometric Checklist */
+.checkList{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px 11px;display:flex;flex-direction:column;gap:6px}
+.checkRow{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:3px 0;border-bottom:1px dashed var(--border)}
+.checkRow:last-child{border:0}
+.tag{font-weight:700}
+.tag.ok{color:var(--ok)} .tag.bad{color:var(--bad)}
+
+/* Batch & Print Sheet Workspaces */
+.fullPane{width:100%;height:100%;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.batchHeader{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg1);padding:12px 16px;border-radius:12px;border:1px solid var(--border)}
+.batchGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.bcard{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bcard.bad{border-color:rgba(255,92,92,.5)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ba{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1/1.15;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);
+  background:conic-gradient(var(--checker-a) 25%,var(--checker-b) 0 50%,var(--checker-a) 0 75%,var(--checker-b) 0) 0 0/12px 12px}
+.ba img{max-width:100%;max-height:100%;display:block}
+.ba .lbl{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:1px 5px;border-radius:4px}
+.ba.spinning::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--muted);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite}
+.bname{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsum{font-size:12px;display:flex;justify-content:space-between}
+.bbtns{display:flex;gap:4px}
+.bbtns button{flex:1;padding:5px 6px;font-size:11.5px}
+
+.sheetBar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;background:var(--bg1);padding:14px;border-radius:12px;border:1px solid var(--border)}
+.sheetPreview{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:18px;overflow:auto}
+#sheetCanvas{max-width:100%;max-height:520px;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#fff}
+
+.keyRow{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:11.5px;background:var(--bg2)}
+.keyRow.active{border-color:var(--accent);background:var(--accent-soft)}
+.keyRow .kname{font-weight:600;cursor:pointer}
+.keyRow .bal{margin-left:auto;color:var(--muted)}
+.hide{display:none!important}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--muted);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.simple .adv{display:none!important}
+.pendingBtn.pending{animation:pulseBtn 1.2s ease-in-out infinite;border-color:var(--warn);color:var(--warn)}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(245,176,65,.6)}50%{box-shadow:0 0 0 6px rgba(245,176,65,0)}}
+.flash{animation:flashBox 1.6s ease-out}
+@keyframes flashBox{0%{box-shadow:0 0 0 3px var(--warn);background:var(--warn-soft)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* =========================================================================
+   RESPONSIVE LAYOUT (tablets, phones, notched screens)
+   ========================================================================= */
+.frameShell canvas{max-width:100%;height:auto}
+.viewSheet canvas{max-width:100%;height:auto}
+.viewSheet, .viewBatch{min-width:0}
+
+@media (max-width:920px){
+  .topbar{height:auto;min-height:52px;flex-wrap:wrap;padding:8px 12px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));gap:8px 10px}
+  .brand{flex:0 0 auto}
+  .navPills{order:3;width:100%;overflow-x:auto;scrollbar-width:none}
+  .navPills::-webkit-scrollbar{display:none}
+  .navPills button{flex:1 0 auto;white-space:nowrap}
+  .topRight{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+  #statusTxt{max-width:100%;white-space:normal;order:9;width:100%;font-size:11.5px}
+  .workspace{grid-template-columns:1fr}
+  .inspector{border-left:0;border-top:1px solid var(--border)}
+  .inspBody{overflow:visible}
+  .stageArea{min-height:440px;padding:14px}
+  .floatingDock{max-width:calc(100% - 16px);bottom:10px}
+  .hudTopLeft{top:10px;left:10px;flex-wrap:wrap}
+  .hudTopRight{top:10px;right:10px}
+  .hudBottomLeft{bottom:10px;left:10px}
+  .batchGrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .sheetBar{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+}
+
+@media (max-width:600px){
+  .brand-title{font-size:13px}
+  .logo{width:26px;height:26px;font-size:12px}
+  .navPills button{padding:6px 8px;font-size:12px}
+  .topRight button{padding:6px 9px;font-size:12px}
+  .badge{font-size:10.5px;padding:3px 8px}
+  .heroDrop{padding:26px 18px}
+  .heroTitle{font-size:15px}
+  .stageArea{min-height:380px;padding:10px}
+  .miniOrig{display:none}
+  .floatingDock{padding:4px;gap:2px;border-radius:10px}
+  .floatingDock button{padding:6px 7px;font-size:11.5px}
+  .dockSep{display:none}
+  .inspTab{font-size:10.5px;padding:10px 2px}
+  .inspBody{padding:14px 12px;gap:14px}
+  .presetGrid{grid-template-columns:1fr 1fr}
+  .swatchGrid{grid-template-columns:repeat(4,1fr)}
+  .pair{grid-template-columns:1fr}
+  .row, .sliderRow{flex-wrap:wrap}
+  .sliderRow input[type=range]{flex:1 1 100%}
+  .batchGrid{grid-template-columns:1fr}
+  .sheetBar{grid-template-columns:1fr 1fr}
+}
+
+/* Larger tap targets on touch screens */
+@media (pointer:coarse){
+  button{min-height:36px}
+  .floatingDock button{min-height:38px}
+  .inspTab{min-height:44px}
+  input[type=range]{height:28px}
+}
+</style>
+<script>try{if(localStorage.getItem("pp_theme")==="light")document.documentElement.dataset.theme="light";}catch(e){}</script>
+</head>
+<body data-mode="single">
+
+<!-- TOP COMMAND BAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">ID</div>
+    <h1 class="brand-title">rembg-studio</h1>
+  </div>
+
+  <div class="navPills" id="modeTabs">
+    <button class="active" data-mode="single">Photo Editor</button>
+    <button data-mode="batch">Batch Resizer</button>
+    <button data-mode="sheet">4×6 / A4 Print Sheet</button>
+  </div>
+
+  <div class="topRight">
+    <span id="statusTxt"></span>
+    <span id="matteBadge" class="badge hide"></span>
+    <button class="sm pendingBtn" id="runMatteBtn">Remove background</button>
+    <button class="sm hide" id="cancelMatteBtn">Cancel</button>
+    <span id="aiBadge" class="badge warn"><span class="dot"></span>AI Ready</span>
+    <button class="sm ghost" id="viewBtn" title="Show or hide advanced tools">Advanced view</button>
+    <button class="sm ghost" id="themeBtn" title="Switch Theme">☀ Light</button>
+    <button class="primary sm" id="topExportBtn" disabled>Export Photo ↓</button>
+  </div>
+</header>
+
+<!-- MAIN STUDIO SHELL -->
+<div class="workspace">
+
+  <!-- LEFT / CENTER SPATIAL STAGE -->
+  <main class="stageArea" id="stageArea">
+
+    <!-- SINGLE MODE -->
+    <div class="viewSingle" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">
+
+      <!-- Empty State Hero -->
+      <div class="heroDrop" id="dropCard">
+        <div class="heroIcon">🪪</div>
+        <div class="heroTitle">Browser and self-hosted rembg for passport photos</div>
+        <div class="heroSub">Drag &amp; drop a portrait, browse files, or press <b>Ctrl+V</b> to paste.<br>478-point iris alignment, hair-crown framing &amp; background removal run 100% locally in your browser.</div>
+        <div class="heroActions">
+          <button class="primary" id="browseBtn">Choose Photo</button>
+          <button id="sampleBtn">Try Sample Portrait</button>
+        </div>
+        <input id="file" type="file" accept="image/*" class="hide">
+      </div>
+
+      <!-- Active Canvas Darkroom -->
+      <div class="canvasViewport hide" id="stageCard">
+        <!-- Top-Left Source Switcher -->
+        <div class="hudTopLeft">
+          <button class="hudCard" id="changeBtn" style="cursor:pointer">📁 New Photo</button>
+          <div class="hudCard" id="dimsHud">35×45 mm · 413×531 px</div>
+        </div>
+
+        <!-- Top-Right Live Biometric Compliance HUD -->
+        <div class="hudTopRight">
+          <span id="complyPill" class="badge ok"><span class="dot"></span>Compliant</span>
+          <div class="hudCard" id="quickTipHud" style="max-width:240px;text-align:right;color:var(--muted)">Irises &amp; crown locked</div>
+        </div>
+
+        <!-- Interactive Biometric Canvas -->
+        <div class="frameShell" id="frameShell">
+          <canvas id="preview"></canvas>
+          <canvas id="guides"></canvas>
+          <div class="splitBar hide" id="splitBar" style="left:50%">
+            <div class="splitKnob">⇆</div>
+          </div>
+        </div>
+
+        <!-- Bottom-Left Source Landmarks Thumbnail -->
+        <div class="hudBottomLeft">
+          <div class="miniOrig" title="Detected Irises, Crown & Chin">
+            <img id="thumb" alt="Source portrait">
+            <canvas id="origOverlay"></canvas>
+          </div>
+          <div id="batchLink" class="hudCard hide" style="max-width:210px">
+            Editing <b id="batchLinkName"></b> · <span class="note">this photo only</span>
+            <div style="margin-top:5px"><button class="sm primary" id="applyAllLink" style="width:100%">Apply to all photos</button></div>
+            <div style="margin-top:5px"><button class="sm" id="backToBatch" style="width:100%">← Return to Batch</button></div>
+          </div>
+        </div>
+
+        <!-- Bottom-Center Floating Dock -->
+        <div class="floatingDock">
+          <button class="active" data-view="processed">Result</button>
+          <button data-view="split">Split Wipe</button>
+          <button data-view="original">Original</button>
+          <div class="dockSep"></div>
+          <button class="active" data-tool="pan" title="Drag to pan photo">✥ Pan</button>
+          <button data-tool="zoom" title="Drag up/down or scroll wheel to zoom">🔍 Zoom</button>
+          <button data-tool="rotate" title="Drag left/right to rotate">⟳ Rotate</button>
+          <button data-tool="keep" title="Paint to restore hair/subject">＋ Keep</button>
+          <button data-tool="erase" title="Paint to erase background">－ Erase</button>
+          <div class="dockSep"></div>
+          <button id="autoAlignBtn" title="Auto-fit head height, zoom, eyes & crown">⌖ Auto-Fit</button>
+          <button id="resetPosBtn" title="Reset manual pan, zoom & rotation">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BATCH MODE -->
+    <div class="viewBatch fullPane">
+      <div class="heroDrop" id="batchDrop" style="max-width:100%;padding:28px">
+        <div class="heroTitle">Batch Passport Photo Resizer</div>
+        <div class="heroSub" style="margin-bottom:12px">Drop multiple portraits here to auto-crop, level eyes, and replace backgrounds in bulk.</div>
+        <button class="primary" id="batchAddBtn">Select Multiple Photos</button>
+        <input id="batchFile" type="file" accept="image/*" multiple class="hide">
+      </div>
+      <div class="batchHeader hide" id="batchToolbar">
+        <span id="batchCount" style="font-weight:600;margin-right:auto"></span>
+        <button class="sm" id="batchAddMore">+ Add Photos</button>
+        <button class="sm" id="batchClear">Clear All</button>
+        <button class="sm" id="batchApplyAll" title="Copy the open photo's zoom, position and rotation to every photo">Apply framing to all</button>
+        <button class="sm pendingBtn" id="batchMatteBtn">Remove backgrounds</button>
+        <button class="primary sm" id="batchZip">Download ZIP (JPG)</button>
+        <button class="sm" id="batchZipPng">Download ZIP (PNG)</button>
+      </div>
+      <div class="batchGrid" id="batchGrid"></div>
+    </div>
+
+    <!-- PRINT SHEET MODE -->
+    <div class="viewSheet fullPane">
+      <div class="sheetBar">
+        <div class="field">
+          <span class="secLabel">Paper Size</span>
+          <select id="sheetPaper">
+            <option value="4x6" selected>4 × 6 in (102 × 152 mm)</option>
+            <option value="5x7">5 × 7 in (127 × 178 mm)</option>
+            <option value="a4">A4 (210 × 297 mm)</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="secLabel">Copies (0 = Auto-fill)</span>
+          <input type="number" id="sheetCopies" value="0" min="0" max="40">
+        </div>
+        <div class="field">
+          <span class="secLabel">Photo Gap (mm)</span>
+          <input type="number" id="sheetGap" value="3" min="0" max="15" step="0.5">
+        </div>
+        <div class="field">
+          <span class="secLabel">Cut Guides</span>
+          <select id="sheetMarks">
+            <option value="crop" selected>Corner Crop Marks</option>
+            <option value="border">Thin Outline</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <div style="display:flex;gap:6px">
+            <button class="primary sm" id="dlSheetJpg" style="flex:1">Save JPG</button>
+            <button class="sm" id="dlSheetPng" style="flex:1">Save PNG</button>
+          </div>
+          <div class="note" id="sheetInfo" style="margin-top:4px;text-align:right"></div>
+        </div>
+      </div>
+      <div class="sheetPreview">
+        <canvas id="sheetCanvas"></canvas>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT TABBED INSPECTOR RAIL -->
+  <aside class="inspector">
+    <div class="inspTabs">
+      <button class="inspTab active" data-pane="paneFormat"><span>📐</span>Format</button>
+      <button class="inspTab" data-pane="paneBackdrop"><span>🎨</span>Backdrop</button>
+      <button class="inspTab" data-pane="paneAdjust"><span>🎚️</span>Frame &amp; Tone</button>
+      <button class="inspTab" data-pane="paneExport"><span>💾</span>Export</button>
+    </div>
+
+    <div class="inspBody">
+
+      <!-- TAB 1: FORMAT & COMPLIANCE -->
+      <div class="pane active" id="paneFormat">
+        <div class="field">
+          <span class="secLabel">Popular Standards</span>
+          <div class="presetGrid" id="quickPresets"></div>
+        </div>
+
+        <div class="field">
+          <span class="secLabel">All Country Presets</span>
+          <select id="spec"></select>
+          <div class="note" id="specNote"></div>
+        </div>
+
+        <div class="presetGrid hide" id="customWrap">
+          <div class="field"><span class="secLabel">Width (mm)</span><input type="number" id="cW" value="35" min="10"></div>
+          <div class="field"><span class="secLabel">Height (mm)</span><input type="number" id="cH" value="45" min="10"></div>
+          <div class="field"><span class="secLabel">Head Min (mm)</span><input type="number" id="cHmin" value="31"></div>
+          <div class="field"><span class="secLabel">Head Max (mm)</span><input type="number" id="cHmax" value="36"></div>
+        </div>
+
+        <div class="field">
+          <span class="secLabel">Biometric Verification</span>
+          <div class="checkList" id="comply">
+            <div class="note">Upload a photo to verify head height &amp; eye placement.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: BACKDROP & CUT-OUT -->
+      <div class="pane" id="paneBackdrop">
+        <div class="field">
+          <span class="secLabel">Studio Backdrop Color</span>
+          <div class="swatchGrid" id="swatches"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+            <label class="chk"><input type="color" id="customColor" value="#ced9e8"> Custom tint</label>
+            <label class="chk"><input type="checkbox" id="keepBg"> Keep original BG</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="secLabel">Hair &amp; Edge Feathering <span id="featherVal">20%</span></span>
+          <input type="range" id="featherRange" min="5" max="45" step="1" value="20">
+        </div>
+
+        <div class="field">
+          <span class="secLabel">Touch-Up Brush Size <span id="brushVal">24 px</span></span>
+          <input type="range" id="brushSize" min="6" max="80" value="24">
+          <button class="sm" id="resetMaskBtn" style="margin-top:4px">Reset Manual Brush Strokes</button>
+        </div>
+
+        <div class="field" style="padding-top:10px;border-top:1px solid var(--border)">
+          <span class="secLabel">Cut-Out Engine</span>
+          <label class="chk"><input type="radio" name="engine" id="engLocal" checked> On-Device Neural AI (Free)</label>
+          <label class="chk"><input type="radio" name="engine" id="engRembg"> Python rembg (self-hosted)</label>
+          <div id="rembgWrap" class="hide" style="margin:-2px 0 6px 22px"><select id="rembgModel"></select></div>
+          <label class="chk"><input type="radio" name="engine" id="engRbg"> remove.bg Cloud API <span id="keyCount" class="note"></span></label>
+          <div id="rbgKeyWrap" class="hide" style="margin-top:8px">
+            <div id="keyList"></div>
+            <div style="display:flex;gap:5px;margin-top:6px">
+              <input type="text" id="rbgName" placeholder="Label" style="width:34%">
+              <input type="password" id="rbgKey" placeholder="API key…" style="flex:1">
+              <button class="sm" id="rbgSave">Add</button>
+            </div>
+            <div class="note" id="rbgStatus" style="margin-top:6px"></div>
+            <button class="sm" id="rbgRefresh" style="margin-top:6px">↻ Refresh Credits</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: FRAME, ZOOM, ROTATE & TONE -->
+      <div class="pane" id="paneAdjust">
+        <div class="field">
+          <span class="secLabel">Head Height <span id="headLbl"></span></span>
+          <div class="sliderRow"><input type="range" id="headRange"><span class="val" id="headVal">34.0 mm</span></div>
+        </div>
+
+        <div class="field">
+          <span class="secLabel">Zoom Scale</span>
+          <div class="sliderRow"><input type="range" id="zoomRange" min="0.50" max="2.50" step="0.01" value="1.00"><span class="val" id="zoomVal">1.00×</span></div>
+        </div>
+
+        <div class="field">
+          <span class="secLabel">Fine Rotation <button class="sm ghost" id="zeroRotBtn" style="padding:1px 6px;font-size:11px">0°</button></span>
+          <div class="sliderRow"><input type="range" id="rRange" min="-45" max="45" step="0.1" value="0"><span class="val" id="rVal">0.0°</span></div>
+        </div>
+
+        <div class="field">
+          <span class="secLabel">Horizontal Offset</span>
+          <div class="sliderRow"><input type="range" id="hRange" min="-15" max="15" step="0.2" value="0"><span class="val" id="hVal">0.0 mm</span></div>
+        </div>
+
+        <div class="field">
+          <span class="secLabel">Vertical Offset</span>
+          <div class="sliderRow"><input type="range" id="vRange" min="-15" max="15" step="0.2" value="0"><span class="val" id="vVal">0.0 mm</span></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <label class="chk"><input type="checkbox" id="level" checked> Auto-level eye tilt</label>
+          <label class="chk"><input type="checkbox" id="showGuides" checked> Show biometric oval &amp; eye guides</label>
+        </div>
+
+        <div class="field" style="padding-top:10px;border-top:1px solid var(--border)">
+          <span class="secLabel">Subject Lighting <span id="toneScope"></span></span>
+          <div class="sliderRow"><span class="note" style="width:58px">Brightness</span><input type="range" id="brRange" min="-100" max="100" value="0"><span class="val" id="brVal">0</span></div>
+          <div class="sliderRow"><span class="note" style="width:58px">Contrast</span><input type="range" id="coRange" min="-100" max="100" value="0"><span class="val" id="coVal">0</span></div>
+          <div style="display:flex;gap:6px;margin-top:6px">
+            <button class="sm" id="toneAuto" style="flex:1">✨ Auto Tone</button>
+            <button class="sm" id="toneReset" style="flex:1">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: EXPORT & PRINT -->
+      <div class="pane" id="paneExport">
+        <div class="field">
+          <span class="secLabel">Print DPI Metadata</span>
+          <select id="dpi">
+            <option value="300" selected>300 DPI (Official Standard)</option>
+            <option value="600">600 DPI (High-Res Lab Print)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="secLabel">Output Filename Suffix</span>
+          <select id="nameMode">
+            <option value="size" selected>Dimensions (e.g. _35x45mm)</option>
+            <option value="ts">Timestamp</option>
+            <option value="date">Date</option>
+            <option value="custom">Custom Pattern…</option>
+          </select>
+          <div id="customName" class="hide" style="margin-top:6px">
+            <div style="display:flex;gap:5px;align-items:center">
+              <input type="text" id="nameLeft" value="{name}" readonly style="flex:1">
+              <span>_</span>
+              <input type="text" id="nameRight" placeholder="{##}_{date}" style="flex:1.4">
+            </div>
+            <div class="note" style="margin-top:4px">Tokens: <code>{name}</code> <code>{#}</code> <code>{##}</code> <code>{date}</code> <code>{size}</code> <code>{country}</code></div>
+          </div>
+          <div class="note" id="namePreview"></div>
+        </div>
+
+        <div class="field">
+          <button class="primary" id="dlJpg" disabled>Download JPG (300/600 DPI)</button>
+          <button id="dlPng" disabled>Download PNG (Lossless / Alpha)</button>
+          <button id="openSheetBtn">Create 4×6 / A4 Print Sheet →</button>
+          <div class="note" id="printNote"></div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+</div>
+
+<script type="module">
+/* =========================================================================
+   1. OFFICIAL BIOMETRIC STANDARDS
+   ========================================================================= */
+// Size presets come from specs.json on the server. Edit that file, not this page.
+let SPECS = await (async () => {
+  try {
+    const res = await fetch("/api/config");
+    if (!res.ok) throw new Error(res.status);
+    return (await res.json()).specs;
+  } catch (err) {
+    document.body.insertAdjacentHTML("afterbegin",
+      '<p style="margin:0;padding:10px 14px;background:#7a1d1d;color:#fff">Could not load size presets (specs.json). Is the server running?</p>');
+    return [];
+  }
+})();
+
+const BG_COLORS = [
+  {name:"Transparent (PNG)", v:"transparent"},
+  {name:"Pure White",        v:"#ffffff"},
+  {name:"Off-White",         v:"#f6f6f4"},
+  {name:"Light Grey",        v:"#d8dbe0"},
+  {name:"Studio Sky",        v:"#ced9e8"},
+  {name:"Passport Blue",     v:"#2f5aa8"},
+  {name:"Crimson Red",       v:"#c0392b"}
+];
+
+/* =========================================================================
+   2. STATE & ENVIRONMENT
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+let img = null, masked = null, face = null, singleName = "";
+let bg = "#ffffff", mode = "single", viewMode = "processed", toolMode = "pan";
+let splitRatio = 0.5;
+const batch = [];
+let singleItem = null, singleMattes = {}, lastTransform = null;
+let gridState = null; // grid-wide settings, saved while a single edit is open
+
+const IS_HTTP = location.protocol === "http:" || location.protocol === "https:";
+const WEBGL = (() => {
+  try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); }
+  catch { return false; }
+})();
+
+/* =========================================================================
+   3. DUAL-PATH AI ENGINES (MediaPipe WebGL + WASM CPU + Offline Fallback)
+   ========================================================================= */
+let FilesetResolver, FaceLandmarker, ImageSegmenter;
+let landmarker = null, segmenter = null, modelsLoading = null;
+let imglyFn = null, imglyLoading = null;
+let faceapiLib = null, faceapiLoading = null;
+
+function setAiBadge(text, cls) {
+  const b = $("aiBadge");
+  b.innerHTML = `<span class="dot"></span>${text}`;
+  b.className = "badge " + cls;
+}
+
+async function ensureModels() {
+  if (!IS_HTTP || !WEBGL) return false;
+  if (landmarker && segmenter) return true;
+  if (!modelsLoading) {
+    modelsLoading = (async () => {
+      ({ FilesetResolver, FaceLandmarker, ImageSegmenter } =
+        await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs"));
+      const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm"
+      );
+      landmarker = await FaceLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task" },
+        runningMode: "IMAGE", numFaces: 1
+      });
+      segmenter = await ImageSegmenter.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite" },
+        runningMode: "IMAGE", outputConfidenceMasks: true, outputCategoryMask: false
+      });
+      setAiBadge("MediaPipe WebGL (478-pt)", "ok");
+    })();
+  }
+  await modelsLoading;
+  return !!(landmarker && segmenter);
+}
+
+async function ensureImgly() {
+  if (!IS_HTTP) throw new Error("Offline mode");
+  if (imglyFn) return imglyFn;
+  if (!imglyLoading) {
+    imglyLoading = (async () => {
+      const mod = await import("https://esm.sh/@imgly/background-removal@1.7.0");
+      imglyFn = mod.default || mod.removeBackground;
+    })();
+  }
+  await imglyLoading;
+  return imglyFn;
+}
+
+async function imglyAlpha(src) {
+  const fn = await ensureImgly();
+  const blob = await new Promise(r => src.toBlob(r, "image/jpeg", 0.92));
+  const out = await fn(blob, { device: "cpu", model: "isnet_fp16", output: { format: "image/png" } });
+  const bmp = await createImageBitmap(out);
+  const W = src.width, H = src.height;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  c.getContext("2d").drawImage(bmp, 0, 0, W, H);
+  const d = c.getContext("2d").getImageData(0, 0, W, H).data;
+  const a = new Float32Array(W * H);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) a[p] = d[i + 3] / 255;
+  return a;
+}
+
+const FA_BASE = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15";
+async function ensureFaceapi() {
+  if (!IS_HTTP) throw new Error("Offline mode");
+  if (faceapiLib) return faceapiLib;
+  if (!faceapiLoading) {
+    faceapiLoading = (async () => {
+      const fa = await import(FA_BASE + "/dist/face-api.esm.js");
+      await fa.tf.setBackend("cpu");
+      await fa.tf.ready();
+      await fa.nets.tinyFaceDetector.loadFromUri(FA_BASE + "/model");
+      await fa.nets.faceLandmark68Net.loadFromUri(FA_BASE + "/model");
+      faceapiLib = fa;
+      setAiBadge("WASM CPU (68-pt + ISNet)", "ok");
+    })();
+  }
+  await faceapiLoading;
+  return faceapiLib;
+}
+
+async function faceapiFace(src) {
+  const fa = await ensureFaceapi();
+  let best = null;
+  for (const sz of [416, 320, 512]) {
+    const d = await fa.detectSingleFace(src, new fa.TinyFaceDetectorOptions({ inputSize: sz, scoreThreshold: 0.3 })).withFaceLandmarks();
+    if (d && (!best || d.detection.score > best.detection.score)) best = d;
+    if (best && best.detection.score > 0.9) break;
+  }
+  if (!best) return { hasFace: false };
+  const p = best.landmarks.positions;
+  const mean = (a, b) => {
+    let x = 0, y = 0;
+    for (let i = a; i <= b; i++) { x += p[i].x; y += p[i].y; }
+    const n = b - a + 1;
+    return { x: x / n, y: y / n };
+  };
+  const le = mean(36, 41), ri = mean(42, 47);
+  const eyeMid = { x: (le.x + ri.x) / 2, y: (le.y + ri.y) / 2 };
+  let minX = 1e9, maxX = -1e9, topY = 1e9;
+  for (const q of p) { if (q.x < minX) minX = q.x; if (q.x > maxX) maxX = q.x; if (q.y < topY) topY = q.y; }
+  return {
+    eyeMid, leftEye: le, rightEye: ri, chin: { x: p[8].x, y: p[8].y },
+    theta: Math.atan2(ri.y - le.y, ri.x - le.x),
+    faceMinX: minX, faceMaxX: maxX, foreheadTop: { x: eyeMid.x, y: topY }, hasFace: true
+  };
+}
+
+function offlineFallbackAlpha(src) {
+  const W = src.width, H = src.height;
+  const d = src.getContext("2d").getImageData(0, 0, W, H).data;
+  const samples = [];
+  const step = Math.max(2, Math.floor(Math.min(W, H) / 60));
+  for (let x = 0; x < W; x += step) {
+    for (const y of [2, Math.min(H - 1, 8)]) {
+      const i = (y * W + x) * 4;
+      samples.push([d[i], d[i + 1], d[i + 2]]);
+    }
+  }
+  for (let y = 0; y < Math.floor(H * 0.75); y += step) {
+    for (const x of [2, W - 3]) {
+      const i = (y * W + x) * 4;
+      samples.push([d[i], d[i + 1], d[i + 2]]);
+    }
+  }
+  const visited = new Uint8Array(W * H), alpha = new Float32Array(W * H);
+  alpha.fill(1);
+  const q = new Int32Array(W * H);
+  let head = 0, tail = 0;
+  const push = idx => { if (!visited[idx]) { visited[idx] = 1; q[tail++] = idx; } };
+  for (let x = 0; x < W; x++) push(x);
+  for (let y = 0; y < Math.floor(H * 0.85); y++) { push(y * W); push(y * W + W - 1); }
+  const isBg = idx => {
+    const i = idx * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+    for (let s = 0; s < samples.length; s++) {
+      const dr = r - samples[s][0], dg = g - samples[s][1], db = b - samples[s][2];
+      if (dr * dr + dg * dg + db * db < 2600) return true;
+    }
+    return false;
+  };
+  while (head < tail) {
+    const cur = q[head++];
+    if (!isBg(cur)) continue;
+    alpha[cur] = 0;
+    const x = cur % W, y = (cur / W) | 0;
+    if (x > 0) push(cur - 1);
+    if (x + 1 < W) push(cur + 1);
+    if (y > 0) push(cur - W);
+    if (y + 1 < H) push(cur + W);
+  }
+  return alpha;
+}
+
+/* =========================================================================
+   4. LANDMARKS, CROWN DETECTION & MATTING
+   ========================================================================= */
+async function computeFace(src) {
+  if (!IS_HTTP) return { hasFace: false };
+  if (!WEBGL) { try { return await faceapiFace(src); } catch { return { hasFace: false }; } }
+  try { await ensureModels(); } catch { try { return await faceapiFace(src); } catch { return { hasFace: false }; } }
+  if (!landmarker) return { hasFace: false };
+  const W = src.width, H = src.height;
+  let res;
+  try { res = landmarker.detect(src); } catch { res = null; }
+  if (res && res.faceLandmarks && res.faceLandmarks.length) {
+    const lm = res.faceLandmarks[0];
+    const P = i => ({ x: lm[i].x * W, y: lm[i].y * H });
+    const li = P(468), ri = P(473);
+    const eyeMid = { x: (li.x + ri.x) / 2, y: (li.y + ri.y) / 2 };
+    const chin = P(152);
+    const theta = Math.atan2(ri.y - li.y, ri.x - li.x);
+    let minX = 1, maxX = 0;
+    for (const p of lm) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; }
+    return {
+      eyeMid, leftEye: li, rightEye: ri, chin, theta,
+      faceMinX: minX * W, faceMaxX: maxX * W, foreheadTop: P(10), hasFace: true
+    };
+  }
+  return { hasFace: false };
+}
+
+async function runSegmentation(srcCanvas) {
+  return new Promise(resolve => {
+    try {
+      segmenter.segment(srcCanvas, result => {
+        try {
+          const m = result.confidenceMasks && result.confidenceMasks[result.confidenceMasks.length - 1];
+          if (!m) { resolve(null); return; }
+          const mw = m.width, mh = m.height, src = m.getAsFloat32Array();
+          const W = srcCanvas.width, H = srcCanvas.height;
+          const corner = (x, y) => src[Math.min(mh - 1, y) * mw + Math.min(mw - 1, x)];
+          const cAvg = (corner(0, 0) + corner(mw - 1, 0) + corner(0, mh - 1) + corner(mw - 1, mh - 1)) / 4;
+          const invert = cAvg > 0.5;
+          const out = new Float32Array(W * H);
+          for (let y = 0; y < H; y++) {
+            const sy = Math.min(mh - 1, (y * mh / H) | 0);
+            for (let x = 0; x < W; x++) {
+              const sx = Math.min(mw - 1, (x * mw / W) | 0);
+              let v = src[sy * mw + sx];
+              if (invert) v = 1 - v;
+              out[y * W + x] = v;
+            }
+          }
+          result.close && result.close();
+          resolve(out);
+        } catch { resolve(null); }
+      });
+    } catch { resolve(null); }
+  });
+}
+
+function smoothstep(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / Math.max(1e-5, b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+function buildMasked(src, baseAlpha, userDelta) {
+  const W = src.width, H = src.height;
+  const mk = document.createElement("canvas");
+  mk.width = W; mk.height = H;
+  const mctx = mk.getContext("2d");
+  mctx.drawImage(src, 0, 0);
+  if (baseAlpha) {
+    const feather = (+$("featherRange").value) / 100;
+    const lo = Math.max(0.05, 0.50 - feather);
+    const hi = Math.min(0.95, 0.50 + feather);
+    const id = mctx.getImageData(0, 0, W, H), d = id.data;
+    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+      let a = smoothstep(lo, hi, baseAlpha[p]);
+      if (userDelta && userDelta[p] !== 0) a = Math.min(1, Math.max(0, a + userDelta[p]));
+      d[i + 3] = Math.round(a * 255);
+    }
+    mctx.putImageData(id, 0, 0);
+  }
+  return mk;
+}
+
+function findCrown(alpha, W, H, fc) {
+  let x0, x1;
+  if (fc.hasFace) {
+    const c = (fc.faceMinX + fc.faceMaxX) / 2, fw = fc.faceMaxX - fc.faceMinX;
+    x0 = Math.max(0, c - 0.7 * fw);
+    x1 = Math.min(W, c + 0.7 * fw);
+  } else { x0 = W * 0.3; x1 = W * 0.7; }
+  if (alpha) {
+    const need = Math.max(3, (x1 - x0) * 0.04);
+    for (let y = 0; y < H; y++) {
+      let cnt = 0;
+      for (let x = x0 | 0; x < x1; x++) {
+        if (alpha[y * W + x] > 0.6 && ++cnt >= need) return { x: (x0 + x1) / 2, y };
+      }
+    }
+  }
+  if (fc.hasFace) {
+    const ft = fc.foreheadTop, ch = fc.chin;
+    return { x: ft.x, y: ft.y - (ch.y - ft.y) * 0.45 };
+  }
+  return { x: W / 2, y: H * 0.1 };
+}
+
+function estimateFaceFromMask(alpha, W, H) {
+  if (!alpha) return { hasFace: false };
+  const minX = new Int32Array(H), maxX = new Int32Array(H), cnt = new Int32Array(H), sumx = new Float64Array(H);
+  let crownY = -1;
+  const minPix = Math.max(3, W * 0.01);
+  for (let y = 0; y < H; y++) {
+    let c = 0, sx = 0, mn = W, mx = -1;
+    const base = y * W;
+    for (let x = 0; x < W; x++) {
+      if (alpha[base + x] > 0.6) { c++; sx += x; if (x < mn) mn = x; if (x > mx) mx = x; }
+    }
+    cnt[y] = c; sumx[y] = sx; minX[y] = mn; maxX[y] = mx;
+    if (crownY < 0 && c >= minPix) crownY = y;
+  }
+  if (crownY < 0) return { hasFace: false };
+  const scanEnd = Math.min(H, crownY + Math.round(H * 0.6));
+  let widestY = crownY, maxW = 0;
+  for (let y = crownY; y < scanEnd; y++) {
+    const w = maxX[y] - minX[y];
+    if (w > maxW) { maxW = w; widestY = y; }
+  }
+  let chinY = -1;
+  for (let y = widestY; y < scanEnd; y++) {
+    if ((maxX[y] - minX[y]) < 0.62 * maxW) { chinY = y; break; }
+  }
+  let headH = (chinY > 0 && chinY - crownY >= maxW * 0.9) ? (chinY - crownY) : Math.round(maxW * 1.35);
+  headH = Math.max(20, Math.min(headH, H - crownY - 1));
+  chinY = crownY + headH;
+  const eyeY = crownY + 0.46 * headH, ey = Math.min(H - 1, Math.round(eyeY));
+  let cx;
+  if (cnt[ey] > 0) cx = sumx[ey] / cnt[ey];
+  else {
+    let s = 0, c = 0;
+    for (let y = crownY; y < chinY; y++) { s += sumx[y]; c += cnt[y]; }
+    cx = c ? s / c : W / 2;
+  }
+  return {
+    hasFace: false, estimated: true, theta: 0,
+    crown: { x: cx, y: crownY }, chin: { x: cx, y: chinY }, eyeMid: { x: cx, y: eyeY },
+    faceMinX: cx - maxW / 2, faceMaxX: cx + maxW / 2, foreheadTop: { x: cx, y: crownY + headH * 0.15 }
+  };
+}
+
+/* =========================================================================
+   5. REMOVE.BG API & MATTE CACHING
+   ========================================================================= */
+const LS_ENGINE = "pp_engine", LS_KEYS = "pp_rbg_keys", LS_ACTIVE = "pp_rbg_active";
+const balances = {};
+function getKeys() { try { return JSON.parse(localStorage.getItem(LS_KEYS) || "[]"); } catch { return []; } }
+function setKeys(a) { localStorage.setItem(LS_KEYS, JSON.stringify(a)); }
+function activeId() { return localStorage.getItem(LS_ACTIVE) || ""; }
+function setActiveId(id) { localStorage.setItem(LS_ACTIVE, id); }
+function activeKey() { const ks = getKeys(); return ks.find(k => k.id === activeId()) || ks[0] || null; }
+function newId() { return "k" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+function maskKey(s) { return s.length <= 4 ? "••••" : "••••" + s.slice(-4); }
+function engine() {
+  const m = localStorage.getItem(LS_ENGINE);
+  if (m === "rembg") return "rembg";
+  return (m === "rbg" && activeKey()) ? "rbg" : "local";
+}
+function isExhausted(msg) { return /402|429|insufficient|credit|rate.?limit|quota/i.test(msg); }
+
+async function callRemoveBg(src, key) {
+  const blob = await new Promise(r => src.toBlob(r, "image/jpeg", 0.92));
+  const fd = new FormData();
+  fd.append("image_file", blob, "image.jpg");
+  fd.append("size", "auto");
+  const resp = await fetch("https://api.remove.bg/v1.0/removebg", {
+    method: "POST", headers: { "X-Api-Key": key }, body: fd
+  });
+  if (!resp.ok) {
+    let msg = resp.status + "";
+    try { const j = await resp.json(); msg = (j.errors && j.errors[0] && j.errors[0].title) || msg; } catch {}
+    throw new Error("remove.bg: " + msg);
+  }
+  const bmp = await createImageBitmap(await resp.blob());
+  const W = src.width, H = src.height;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  c.getContext("2d").drawImage(bmp, 0, 0, W, H);
+  const d = c.getContext("2d").getImageData(0, 0, W, H).data;
+  const alpha = new Float32Array(W * H);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) alpha[p] = d[i + 3] / 255;
+  return alpha;
+}
+
+async function removeBgAlpha(src) {
+  const ks = getKeys();
+  if (!ks.length) throw new Error("No remove.bg API key set.");
+  const act = activeKey();
+  const ordered = [act, ...ks.filter(k => k.id !== act.id)];
+  let lastErr;
+  for (const k of ordered) {
+    try {
+      const alpha = await callRemoveBg(src, k.key);
+      if (k.id !== activeId()) setActiveId(k.id);
+      refreshBalance(k).then(renderKeyList);
+      return alpha;
+    } catch (e) {
+      lastErr = e;
+      if (!isExhausted(e.message)) throw e;
+      balances[k.id] = { free: 0, credits: 0 };
+      renderKeyList();
+    }
+  }
+  throw new Error((lastErr && lastErr.message || "remove.bg failed") + " (all keys exhausted)");
+}
+
+const LS_REMBG_MODEL = "pp_rembg_model";
+async function rembgAlpha(src) {
+  const blob = await new Promise(r => src.toBlob(r, "image/jpeg", 0.92));
+  const fd = new FormData();
+  fd.append("file", blob, "image.jpg");
+  fd.append("model", localStorage.getItem(LS_REMBG_MODEL) || $("rembgModel").value);
+  const resp = await fetch("/api/remove-bg", { method: "POST", body: fd, signal: currentAbort ? currentAbort.signal : undefined });
+  if (!resp.ok) {
+    let msg = resp.status + "";
+    try { msg = (await resp.json()).error || msg; } catch {}
+    throw new Error("rembg: " + msg);
+  }
+  const bmp = await createImageBitmap(await resp.blob());
+  const W = src.width, H = src.height;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const cx = c.getContext("2d");
+  cx.drawImage(bmp, 0, 0, W, H);
+  const d = cx.getImageData(0, 0, W, H).data;
+  const alpha = new Float32Array(W * H);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) alpha[p] = d[i + 3] / 255;
+  return alpha;
+}
+function clearRembgCache() {
+  delete singleMattes.rembg;
+  for (const it of batch) if (it.mattes) delete it.mattes.rembg;
+}
+async function fetchAccount(key) {
+  const resp = await fetch("https://api.remove.bg/v1.0/account", { headers: { "X-Api-Key": key } });
+  if (!resp.ok) throw new Error("account " + resp.status);
+  const a = (await resp.json()).data.attributes;
+  return { free: a.api?.free_calls, credits: a.credits?.total || 0 };
+}
+async function refreshBalance(k) { try { balances[k.id] = await fetchAccount(k.key); } catch {} return balances[k.id]; }
+
+async function getAlpha(src, eng) {
+  if (eng === "rbg") return removeBgAlpha(src);
+  if (eng === "rembg") return rembgAlpha(src);
+  if (!IS_HTTP) return offlineFallbackAlpha(src);
+  if (!WEBGL) return imglyAlpha(src);
+  try {
+    await ensureModels();
+    const res = await runSegmentation(src);
+    if (res) return res;
+  } catch {}
+  return imglyAlpha(src);
+}
+
+// Region around the head and shoulders. The model only needs this part, so it is much faster.
+// Outside this region the background is treated as background (alpha 0).
+function autoCropBox(item) {
+  const fc = item.face, W = item.img.width, H = item.img.height;
+  if (!fc || !fc.eyeMid || !fc.chin) return null;
+  const eye = fc.eyeMid, chin = fc.chin;
+  const L = fc.crown ? Math.hypot(chin.x - fc.crown.x, chin.y - fc.crown.y)
+                     : Math.hypot(chin.x - eye.x, chin.y - eye.y) / 0.54;
+  const top = (fc.crown ? fc.crown.y : eye.y - 0.46 * L) - 0.9 * L;
+  const bottom = chin.y + 1.6 * L;
+  const x0 = Math.max(0, Math.floor(eye.x - 1.2 * L)), x1 = Math.min(W, Math.ceil(eye.x + 1.2 * L));
+  const y0 = Math.max(0, Math.floor(top)), y1 = Math.min(H, Math.ceil(bottom));
+  if (x1 - x0 < 60 || y1 - y0 < 60) return null;
+  if ((x1 - x0) * (y1 - y0) > 0.8 * W * H) return null;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+function checkCancel() { if (cancelRequested) throw new Error("Cancelled"); }
+
+async function applyMatte(item, eng) {
+  if (!item.mattes) item.mattes = {};
+  if (!item.mattes[eng]) {
+    const W = item.img.width, H = item.img.height;
+    const box = autoCropBox(item);
+    let alpha;
+    if (box) {
+      const part = document.createElement("canvas");
+      part.width = box.w; part.height = box.h;
+      part.getContext("2d").drawImage(item.img, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+      const a = await getAlpha(part, eng);
+      checkCancel();
+      alpha = new Float32Array(W * H);
+      for (let y = 0; y < box.h; y++) alpha.set(a.subarray(y * box.w, (y + 1) * box.w), (box.y + y) * W + box.x);
+    } else {
+      alpha = await getAlpha(item.img, eng);
+      checkCancel();
+    }
+    let crown = null, estFace = null;
+    if (item.face && item.face.hasFace) crown = findCrown(alpha, W, H, item.face);
+    else { estFace = estimateFaceFromMask(alpha, W, H); crown = estFace.crown || null; }
+    const userDelta = new Float32Array(W * H);
+    item.mattes[eng] = { alpha, userDelta, masked: buildMasked(item.img, alpha, userDelta), crown, estFace };
+  }
+  const m = item.mattes[eng];
+  if (item.face && item.face.hasFace) item.face.crown = m.crown;
+  else if (m.estFace) item.face = m.estFace;
+  item.masked = m.masked;
+}
+
+async function computeItem(src, eng) {
+  const fc = await computeFace(src);
+  const item = { img: src, face: fc, mattes: {} };
+  await applyMatte(item, eng || engine());
+  return { masked: item.masked, face: item.face, mattes: item.mattes };
+}
+
+/* =========================================================================
+   6. AFFINE BIOMETRIC TRANSFORM (WITH ZOOM, ROTATE, PAN & TONE)
+   ========================================================================= */
+let singleTone = { b: 0, c: 0 }, bulkTone = { b: 0, c: 0 };
+const CANVAS_FILTER = (() => {
+  try { const x = document.createElement("canvas").getContext("2d"); x.filter = "brightness(1.2)"; return x.filter !== "none"; }
+  catch { return false; }
+})();
+
+function toneStore() { return mode === "batch" ? bulkTone : singleTone; }
+function toneOf(item) { return (item && item.tone) || bulkTone; }
+function toneNeutral(t) { return !t || (!t.b && !t.c); }
+function toneFilter(t) { return `brightness(${(1 + t.b / 100).toFixed(3)}) contrast(${(1 + t.c / 100).toFixed(3)})`; }
+function fmtTone(v) { return (v > 0 ? "+" : "") + v; }
+
+const toneCache = new WeakMap();
+function toneLUT(t) {
+  const b = 1 + t.b / 100, c = 1 + t.c / 100, lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) lut[i] = (i * b - 127.5) * c + 127.5;
+  return lut;
+}
+function tonedCanvas(src, t) {
+  const key = t.b + "|" + t.c, hit = toneCache.get(src);
+  if (hit && hit.key === key) return hit.out;
+  const W = src.width, H = src.height;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(src, 0, 0);
+  const id = ctx.getImageData(0, 0, W, H), d = id.data, lut = toneLUT(t);
+  for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+  ctx.putImageData(id, 0, 0);
+  toneCache.set(src, { key, out: c });
+  return c;
+}
+
+function autoToneFrom(src) {
+  if (!src) return null;
+  const ctx = src.getContext && src.getContext("2d");
+  if (!ctx) return null;
+  const W = src.width, H = src.height, step = Math.max(1, Math.round(Math.max(W, H) / 320));
+  let d;
+  try { d = ctx.getImageData(0, 0, W, H).data; } catch { return null; }
+  const hist = new Uint32Array(256);
+  let n = 0;
+  for (let y = 0; y < H; y += step) {
+    for (let x = 0; x < W; x += step) {
+      const i = (y * W + x) * 4;
+      if (d[i + 3] < 128) continue;
+      hist[(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0]++;
+      n++;
+    }
+  }
+  if (n < 200) return null;
+  const pct = p => { let acc = 0; const t = n * p; for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= t) return i; } return 255; };
+  const lo = pct(0.02), hi = pct(0.98);
+  if (hi - lo < 8) return null;
+  const cf = Math.min(1.8, Math.max(0.85, 210 / (hi - lo)));
+  const mid = Math.max(1, (lo + hi) / 2);
+  const bf = Math.min(1.6, Math.max(0.65, (0.5 / cf + 127.5) / mid));
+  return { b: Math.round((bf - 1) * 100), c: Math.round((cf - 1) * 100) };
+}
+
+function subjectOf(item) { return ($("keepBg").checked || !item.masked) ? item.img : item.masked; }
+function outputDims(sp) {
+  const dpi = +$("dpi").value;
+  return { W: Math.round(sp.w / 25.4 * dpi), H: Math.round(sp.h / 25.4 * dpi), pxPerMm: (sp.h / 25.4 * dpi) / sp.h };
+}
+
+function buildTransform(sp, outW, outH, st) {
+  const pxPerMm = outH / sp.h;
+  const zoom = st.zoom || 1;
+  const effectiveHeadMm = st.headMm * zoom;
+  const vOff = st.vOffMm * pxPerMm;
+  const hOff = st.hOffMm * pxPerMm;
+  const fc = st.face || {};
+  const level = st.level && fc.hasFace;
+  const rot = -(level ? fc.theta : 0) + (st.rotDeg || 0) * Math.PI / 180;
+  const cos = Math.cos(rot), sin = Math.sin(rot);
+
+  let eyeMid, chin, crown, headLenSrc;
+  if (fc.eyeMid && fc.chin && fc.crown) {
+    eyeMid = fc.eyeMid; chin = fc.chin; crown = fc.crown;
+    headLenSrc = Math.hypot(chin.x - crown.x, chin.y - crown.y);
+  } else if (fc.eyeMid && fc.chin) {
+    eyeMid = fc.eyeMid; chin = fc.chin;
+    const eyeChin = Math.hypot(chin.x - eyeMid.x, chin.y - eyeMid.y);
+    headLenSrc = eyeChin / 0.54;
+    const ux = (chin.x - eyeMid.x) / eyeChin, uy = (chin.y - eyeMid.y) / eyeChin;
+    crown = { x: eyeMid.x - ux * 0.46 * headLenSrc, y: eyeMid.y - uy * 0.46 * headLenSrc };
+  } else {
+    const W = st.srcW, H = st.srcH;
+    crown = { x: W / 2, y: H * 0.12 };
+    chin = { x: W / 2, y: H * 0.57 };
+    eyeMid = { x: W / 2, y: crown.y + (chin.y - crown.y) * 0.46 };
+    headLenSrc = chin.y - crown.y;
+  }
+
+  const desiredHeadPx = effectiveHeadMm * pxPerMm;
+  const s = desiredHeadPx / Math.max(1, headLenSrc);
+  const rel = p => {
+    const dx = p.x - eyeMid.x, dy = p.y - eyeMid.y;
+    return { x: s * (dx * cos - dy * sin), y: s * (dx * sin + dy * cos) };
+  };
+
+  const targetEyeX = outW / 2 + hOff;
+  let targetEyeY;
+  if (sp.eyeFromTopMm != null) {
+    targetEyeY = sp.eyeFromTopMm * pxPerMm + vOff;
+  } else {
+    const crownRel = rel(crown);
+    targetEyeY = (sp.crownTopRatio || 0.105) * outH - crownRel.y + vOff;
+  }
+  const T = { x: targetEyeX, y: targetEyeY };
+  const apply = p => { const r = rel(p); return { x: T.x + r.x, y: T.y + r.y }; };
+  const hasBox = fc.faceMinX != null && fc.faceMaxX != null;
+  const headCx = hasBox ? (fc.faceMinX + fc.faceMaxX) / 2 : eyeMid.x;
+  const headHalfSrc = hasBox ? (fc.faceMaxX - fc.faceMinX) / 2 : headLenSrc * 0.35;
+  return { apply, s, rot, eyeMid, T, pxPerMm, crownOut: apply(crown), chinOut: apply(chin), eyeOut: { ...T },
+    headCenterOut: apply({ x: headCx, y: eyeMid.y }), headHalfOut: headHalfSrc * s };
+}
+
+function compositeTo(canvas, sp, item, forceOriginal = false) {
+  const { W: outW, H: outH, pxPerMm } = outputDims(sp);
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, outW, outH);
+  const itemBg = item.bg != null ? item.bg : bg;
+  if (itemBg !== "transparent" && !forceOriginal) {
+    ctx.fillStyle = itemBg;
+    ctx.fillRect(0, 0, outW, outH);
+  }
+  const st = {
+    face: item.face, srcW: item.img.width, srcH: item.img.height,
+    headMm: item.headMm != null ? item.headMm : +$("headRange").value, zoom: item.zoom || 1,
+    vOffMm: item.vOffMm || 0, hOffMm: item.hOffMm || 0,
+    rotDeg: item.rotDeg || 0, level: $("level").checked
+  };
+  const tf = buildTransform(sp, outW, outH, st);
+  let subject = forceOriginal ? item.img : subjectOf(item);
+  const tone = toneOf(item);
+  ctx.save();
+  ctx.translate(tf.T.x, tf.T.y);
+  ctx.rotate(tf.rot);
+  ctx.scale(tf.s, tf.s);
+  ctx.translate(-tf.eyeMid.x, -tf.eyeMid.y);
+  ctx.imageSmoothingQuality = "high";
+  if (!toneNeutral(tone) && !forceOriginal) {
+    if (CANVAS_FILTER) ctx.filter = toneFilter(tone);
+    else subject = tonedCanvas(subject, tone);
+  }
+  ctx.drawImage(subject, 0, 0);
+  ctx.restore();
+  return { tf, outW, outH, pxPerMm };
+}
+
+const preview = $("preview"), guides = $("guides");
+function render() {
+  if (!img || !face) return;
+  const sp = currentSpec();
+  const item = {
+    img, masked, face, tone: singleTone,
+    zoom: +$("zoomRange").value,
+    vOffMm: +$("vRange").value, hOffMm: +$("hRange").value, rotDeg: +$("rRange").value
+  };
+
+  const { tf, outW, outH, pxPerMm } = compositeTo(preview, sp, item, viewMode === "original");
+  lastTransform = tf;
+
+  if (viewMode === "split") {
+    const origCanvas = document.createElement("canvas");
+    compositeTo(origCanvas, sp, item, true);
+    const pctx = preview.getContext("2d");
+    const splitX = Math.round(outW * splitRatio);
+    pctx.save();
+    pctx.beginPath();
+    pctx.rect(0, 0, splitX, outH);
+    pctx.clip();
+    pctx.drawImage(origCanvas, 0, 0);
+    pctx.restore();
+    $("splitBar").classList.remove("hide");
+    $("splitBar").style.left = (splitRatio * 100) + "%";
+  } else {
+    $("splitBar").classList.add("hide");
+  }
+
+  const maxH = Math.min(480, Math.max(320, $("stageArea").clientHeight - 150));
+  const dispH = Math.min(maxH, outH), scale = dispH / outH;
+  preview.style.width = (outW * scale) + "px";
+  preview.style.height = dispH + "px";
+  guides.width = outW;
+  guides.height = outH;
+  guides.style.width = preview.style.width;
+  guides.style.height = preview.style.height;
+
+  drawGuides(sp, outW, outH, pxPerMm, tf);
+  drawOrigLandmarks();
+  updateCompliance(sp, outW, outH, pxPerMm, tf, face);
+  updateReadouts(sp, outW, outH);
+}
+
+function drawOrigLandmarks() {
+  const ov = $("origOverlay");
+  if (!img || !face) return;
+  ov.width = img.width;
+  ov.height = img.height;
+  const ctx = ov.getContext("2d");
+  ctx.clearRect(0, 0, ov.width, ov.height);
+  if (!face.crown && !face.chin && !face.eyeMid) return;
+  const lw = Math.max(3, img.width / 160);
+  ctx.lineWidth = lw;
+
+  if (face.crown) {
+    ctx.strokeStyle = "#2ecc71";
+    ctx.beginPath();
+    ctx.moveTo(face.crown.x - img.width * 0.16, face.crown.y);
+    ctx.lineTo(face.crown.x + img.width * 0.16, face.crown.y);
+    ctx.stroke();
+  }
+  if (face.chin) {
+    ctx.strokeStyle = "#2ecc71";
+    ctx.beginPath();
+    ctx.moveTo(face.chin.x - img.width * 0.14, face.chin.y);
+    ctx.lineTo(face.chin.x + img.width * 0.14, face.chin.y);
+    ctx.stroke();
+  }
+  if (face.leftEye && face.rightEye) {
+    ctx.strokeStyle = "#4f8cff";
+    ctx.beginPath();
+    ctx.moveTo(face.leftEye.x, face.leftEye.y);
+    ctx.lineTo(face.rightEye.x, face.rightEye.y);
+    ctx.stroke();
+    for (const pt of [face.leftEye, face.rightEye]) {
+      ctx.fillStyle = "#4f8cff";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, lw * 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawGuides(sp, outW, outH, pxPerMm, tf) {
+  const g = guides.getContext("2d");
+  g.clearRect(0, 0, outW, outH);
+  if (!$("showGuides").checked) return;
+
+  const headPx = (+$("headRange").value) * pxPerMm;
+  const cx = outW / 2;
+  const crownY = sp.eyeFromTopMm != null ? sp.eyeFromTopMm * pxPerMm - 0.46 * headPx : (sp.crownTopRatio || 0.105) * outH;
+  const chinY = crownY + headPx;
+  const headCy = (crownY + chinY) / 2, rx = headPx * 0.34, ry = headPx / 2;
+
+  g.lineWidth = Math.max(1.5, outW / 280);
+  g.setLineDash([7, 6]);
+  g.strokeStyle = "rgba(79,140,255,.85)";
+  g.fillStyle = "rgba(79,140,255,.04)";
+  g.beginPath();
+  g.ellipse(cx, headCy, rx, ry, 0, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+
+  const line = (y, color, dash) => {
+    g.strokeStyle = color;
+    g.setLineDash(dash || []);
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(outW, y);
+    g.stroke();
+  };
+  g.lineWidth = Math.max(1.2, outW / 340);
+  line(tf.crownOut.y, "#2ecc71");
+  line(tf.chinOut.y, "#2ecc71");
+  line(tf.eyeOut.y, "#4f8cff", [6, 5]);
+
+  g.strokeStyle = "rgba(142,149,170,.4)";
+  g.setLineDash([4, 6]);
+  g.beginPath();
+  g.moveTo(outW / 2, 0);
+  g.lineTo(outW / 2, outH);
+  g.stroke();
+  g.setLineDash([]);
+}
+
+function complianceSummary(sp, outW, outH, pxPerMm, tf) {
+  const headMm = (tf.chinOut.y - tf.crownOut.y) / pxPerMm;
+  const eyeBotMm = (outH - tf.eyeOut.y) / pxPerMm;
+  const centreDx = (tf.headCenterOut.x - outW / 2) / pxPerMm;
+  const sideL = tf.headCenterOut.x - tf.headHalfOut, sideR = tf.headCenterOut.x + tf.headHalfOut;
+  const headOk = headMm >= sp.headMin - 0.3 && headMm <= sp.headMax + 0.3;
+  const eyeOk = sp.eyeBotMin == null || (eyeBotMm >= sp.eyeBotMin - 0.5 && eyeBotMm <= sp.eyeBotMax + 0.5);
+  const crownIn = tf.crownOut.y >= 0;
+  const chinIn = tf.chinOut.y <= outH - 1;
+  const centred = Math.abs(centreDx) <= 1.0;
+  const sideOk = sideL >= 0 && sideR <= outW;
+  return { headMm, eyeBotMm, centreDx, headOk, eyeOk, crownIn, chinIn, centred, sideOk,
+    ok: headOk && eyeOk && crownIn && chinIn && centred && sideOk };
+}
+
+function updateCompliance(sp, outW, outH, pxPerMm, tf, fc) {
+  const s = complianceSummary(sp, outW, outH, pxPerMm, tf);
+  const tag = ok => ok ? '<span class="tag ok">✓ Pass</span>' : '<span class="tag bad">✗ Adjust</span>';
+  const rows = [];
+  rows.push(`<div class="checkRow"><span>Head height</span><span><b>${s.headMm.toFixed(1)} mm</b> <span class="note">(${sp.headMin.toFixed(0)}–${sp.headMax.toFixed(0)})</span> ${tag(s.headOk)}</span></div>`);
+  if (sp.eyeBotMin != null) {
+    rows.push(`<div class="checkRow"><span>Eyes from bottom</span><span><b>${s.eyeBotMm.toFixed(1)} mm</b> <span class="note">(${sp.eyeBotMin.toFixed(1)}–${sp.eyeBotMax.toFixed(1)})</span> ${tag(s.eyeOk)}</span></div>`);
+  }
+  const side = Math.abs(s.centreDx) < 0.05 ? "" : (s.centreDx > 0 ? "right of" : "left of");
+  rows.push(`<div class="checkRow"><span>Face centred</span><span><b>${Math.abs(s.centreDx).toFixed(1)} mm</b> <span class="note">${side ? side + " centre" : "on centre"}</span> ${tag(s.centred)}</span></div>`);
+  rows.push(`<div class="checkRow"><span>Head inside width</span><span>${tag(s.sideOk)}</span></div>`);
+  rows.push(`<div class="checkRow"><span>Crown inside frame</span><span>${tag(s.crownIn)}</span></div>`);
+  rows.push(`<div class="checkRow"><span>Chin inside frame</span><span>${tag(s.chinIn)}</span></div>`);
+  rows.push(`<div class="checkRow"><span>Head ratio</span><span><b>${(s.headMm / sp.h * 100).toFixed(0)}%</b></span></div>`);
+  if (fc.hasFace && fc.theta != null) {
+    rows.push(`<div class="checkRow"><span>Eye roll angle</span><span>${(fc.theta * 180 / Math.PI).toFixed(1)}° ${$("level").checked ? '<span class="tag ok">(leveled)</span>' : ""}</span></div>`);
+  }
+  $("comply").innerHTML = rows.join("");
+
+  const pill = $("complyPill"), tip = $("quickTipHud");
+  pill.className = "badge " + (s.ok ? "ok" : "bad");
+  pill.innerHTML = `<span class="dot"></span>${s.ok ? `Compliant · ${s.headMm.toFixed(1)} mm` : "Check Framing"}`;
+  if (s.ok) tip.textContent = "Meets official biometric rules";
+  else if (!s.headOk) tip.textContent = s.headMm < sp.headMin ? "Increase Head Height or Zoom In" : "Decrease Head Height or Zoom Out";
+  else if (!s.centred) tip.textContent = `Face is ${s.centreDx > 0 ? "right" : "left"} of centre. Move the photo ${s.centreDx > 0 ? "left" : "right"}`;
+  else if (!s.crownIn) tip.textContent = "Top of head is cut. Move the photo down";
+  else if (!s.chinIn) tip.textContent = "Chin is cut. Move the photo up";
+  else if (!s.sideOk) tip.textContent = "Head is wider than the frame. Reduce Head Height";
+  else tip.textContent = "Adjust Vertical Offset to align eyes";
+}
+
+function updateReadouts(sp, outW, outH) {
+  $("headVal").textContent = (+$("headRange").value).toFixed(1) + " mm";
+  $("zoomVal").textContent = (+$("zoomRange").value).toFixed(2) + "×";
+  $("vVal").textContent = (+$("vRange").value).toFixed(1) + " mm";
+  $("hVal").textContent = (+$("hRange").value).toFixed(1) + " mm";
+  $("rVal").textContent = (+$("rRange").value).toFixed(1) + "°";
+  $("dimsHud").textContent = `${sp.w}×${sp.h} mm · ${outW}×${outH} px`;
+  const dpi = +$("dpi").value;
+  $("printNote").textContent = `Exports ${outW}×${outH} px at ${dpi} DPI (${sp.w}×${sp.h} mm physical size).`;
+}
+
+/* =========================================================================
+   7. INTERACTIVE STAGE: PAN, ZOOM, ROTATE, SPLIT WIPE & BRUSHES
+   ========================================================================= */
+let isDragging = false, dragStart = null, startVals = null;
+
+function canvasToSourcePoint(clientX, clientY) {
+  if (!lastTransform || !img) return null;
+  const rect = preview.getBoundingClientRect();
+  const ox = (clientX - rect.left) * (preview.width / rect.width);
+  const oy = (clientY - rect.top) * (preview.height / rect.height);
+  const dx = ox - lastTransform.T.x, dy = oy - lastTransform.T.y;
+  const invS = 1 / lastTransform.s;
+  const cos = Math.cos(-lastTransform.rot), sin = Math.sin(-lastTransform.rot);
+  return {
+    x: lastTransform.eyeMid.x + invS * (dx * cos - dy * sin),
+    y: lastTransform.eyeMid.y + invS * (dx * sin + dy * cos)
+  };
+}
+
+function applyBrushAt(clientX, clientY) {
+  const eng = engine();
+  const m = singleMattes && singleMattes[eng];
+  if (!m || !m.alpha || !m.userDelta) return;
+  const pt = canvasToSourcePoint(clientX, clientY);
+  if (!pt) return;
+  const W = img.width, H = img.height;
+  const radius = Math.max(2, (+$("brushSize").value) / (lastTransform ? lastTransform.s : 1));
+  const r2 = radius * radius, delta = toolMode === "keep" ? 0.35 : -0.35;
+  const x0 = Math.max(0, Math.floor(pt.x - radius)), x1 = Math.min(W - 1, Math.ceil(pt.x + radius));
+  const y0 = Math.max(0, Math.floor(pt.y - radius)), y1 = Math.min(H - 1, Math.ceil(pt.y + radius));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const d2 = (x - pt.x) ** 2 + (y - pt.y) ** 2;
+      if (d2 <= r2) {
+        const idx = y * W + x;
+        m.userDelta[idx] = Math.max(-1, Math.min(1, m.userDelta[idx] + delta * (1 - Math.sqrt(d2) / radius)));
+      }
+    }
+  }
+  m.masked = buildMasked(img, m.alpha, m.userDelta);
+  masked = m.masked;
+  if (singleItem) singleItem.masked = masked;
+  render();
+}
+
+preview.addEventListener("pointerdown", e => {
+  if (!img) return;
+  isDragging = true;
+  preview.setPointerCapture(e.pointerId);
+  if (toolMode === "pan" || toolMode === "zoom" || toolMode === "rotate") {
+    preview.classList.add("dragging");
+    dragStart = { x: e.clientX, y: e.clientY };
+    startVals = {
+      h: +$("hRange").value, v: +$("vRange").value,
+      zoom: +$("zoomRange").value, rot: +$("rRange").value
+    };
+  } else {
+    applyBrushAt(e.clientX, e.clientY);
+  }
+});
+
+preview.addEventListener("pointermove", e => {
+  if (!isDragging) return;
+  if (toolMode === "pan" && dragStart && lastTransform) {
+    const rect = preview.getBoundingClientRect();
+    const dxMm = ((e.clientX - dragStart.x) * (preview.width / rect.width)) / lastTransform.pxPerMm;
+    const dyMm = ((e.clientY - dragStart.y) * (preview.height / rect.height)) / lastTransform.pxPerMm;
+    $("hRange").value = Math.max(-15, Math.min(15, startVals.h + dxMm)).toFixed(1);
+    $("vRange").value = Math.max(-15, Math.min(15, startVals.v + dyMm)).toFixed(1);
+    render();
+  } else if (toolMode === "zoom" && dragStart) {
+    const dy = dragStart.y - e.clientY;
+    const nextZoom = Math.max(0.50, Math.min(2.50, startVals.zoom + dy * 0.004));
+    $("zoomRange").value = nextZoom.toFixed(2);
+    render();
+  } else if (toolMode === "rotate" && dragStart) {
+    const dx = e.clientX - dragStart.x;
+    const nextRot = Math.max(-45, Math.min(45, startVals.rot + dx * 0.25));
+    $("rRange").value = nextRot.toFixed(1);
+    render();
+  } else if (toolMode === "keep" || toolMode === "erase") {
+    applyBrushAt(e.clientX, e.clientY);
+  }
+});
+
+preview.addEventListener("pointerup", e => {
+  isDragging = false;
+  preview.classList.remove("dragging");
+  try { preview.releasePointerCapture(e.pointerId); } catch {}
+});
+
+/* Split Wipe Drag */
+let draggingSplit = false;
+$("splitBar").addEventListener("pointerdown", e => {
+  e.stopPropagation();
+  draggingSplit = true;
+  $("splitBar").setPointerCapture(e.pointerId);
+});
+$("splitBar").addEventListener("pointermove", e => {
+  if (!draggingSplit) return;
+  const rect = $("frameShell").getBoundingClientRect();
+  splitRatio = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+  render();
+});
+$("splitBar").addEventListener("pointerup", e => {
+  draggingSplit = false;
+  try { $("splitBar").releasePointerCapture(e.pointerId); } catch {}
+});
+
+/* Scroll wheel zooms smoothly */
+$("frameShell").addEventListener("wheel", e => {
+  if (!img) return;
+  e.preventDefault();
+  const cur = +$("zoomRange").value;
+  const delta = e.deltaY < 0 ? 0.04 : -0.04;
+  $("zoomRange").value = Math.max(0.50, Math.min(2.50, cur + delta)).toFixed(2);
+  render();
+}, { passive: false });
+
+/* Keyboard Arrow Nudging */
+document.addEventListener("keydown", e => {
+  if (mode !== "single" || !img) return;
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const step = e.shiftKey ? 1.0 : 0.2;
+  let moved = false;
+  if (e.key === "ArrowLeft") { $("hRange").value = Math.max(-15, +$("hRange").value - step).toFixed(1); moved = true; }
+  if (e.key === "ArrowRight") { $("hRange").value = Math.min(15, +$("hRange").value + step).toFixed(1); moved = true; }
+  if (e.key === "ArrowUp") { $("vRange").value = Math.max(-15, +$("vRange").value - step).toFixed(1); moved = true; }
+  if (e.key === "ArrowDown") { $("vRange").value = Math.min(15, +$("vRange").value + step).toFixed(1); moved = true; }
+  if (moved) { e.preventDefault(); render(); }
+});
+
+/* =========================================================================
+   8. INSPECTOR TABS, COUNTRY PRESETS & IMAGE INPUT (FILE, PASTE, DEMO)
+   ========================================================================= */
+document.querySelectorAll(".inspTab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".inspTab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+    tab.classList.add("active");
+    $(tab.dataset.pane).classList.add("active");
+  };
+});
+
+const specSel = $("spec"), quickWrap = $("quickPresets");
+const DEFAULT_SPEC = Math.max(0, SPECS.findIndex(s => s.id === "in"));
+SPECS.forEach((s, i) => {
+  const o = document.createElement("option");
+  o.value = i;
+  o.textContent = s.name;
+  specSel.appendChild(o);
+  if (i < 4) {
+    const b = document.createElement("button");
+    b.className = "presetBtn" + (i === DEFAULT_SPEC ? " active" : "");
+    b.dataset.idx = i;
+    b.innerHTML = `<span class="pName">${s.short}</span><span class="pDim">${s.w}×${s.h} mm</span>`;
+    b.onclick = () => { specSel.value = i; specSel.dispatchEvent(new Event("change")); };
+    quickWrap.appendChild(b);
+  }
+});
+specSel.value = DEFAULT_SPEC;
+
+function currentSpec() {
+  const s = { ...SPECS[+specSel.value] };
+  if (s.custom) {
+    s.w = +$("cW").value || 35;
+    s.h = +$("cH").value || 45;
+    s.headMin = +$("cHmin").value || s.h * 0.7;
+    s.headMax = +$("cHmax").value || s.h * 0.8;
+    s.headDef = (s.headMin + s.headMax) / 2;
+    s.crownTopRatio = 0.105;
+  }
+  return s;
+}
+
+const swWrap = $("swatches");
+const CHECKER = "repeating-conic-gradient(#bbb 0% 25%, #fff 0% 50%) 0 0/10px 10px";
+BG_COLORS.forEach(c => {
+  const d = document.createElement("div");
+  d.className = "swatch" + (c.v === "#ffffff" ? " active" : "");
+  if (c.v === "transparent") d.style.background = CHECKER;
+  else d.style.background = c.v;
+  d.title = c.name;
+  d.onclick = () => {
+    bg = c.v;
+    document.querySelectorAll(".swatch").forEach(x => x.classList.remove("active"));
+    d.classList.add("active");
+    updateDownloadButtons();
+    refresh();
+  };
+  swWrap.appendChild(d);
+});
+$("customColor").oninput = e => {
+  bg = e.target.value;
+  document.querySelectorAll(".swatch").forEach(x => x.classList.remove("active"));
+  updateDownloadButtons();
+  refresh();
+};
+
+function updateDownloadButtons() {
+  const t = bg === "transparent";
+  $("dlJpg").disabled = !img || t;
+  $("dlPng").disabled = !img;
+  $("topExportBtn").disabled = !img;
+  const zip = $("batchZip");
+  if (zip && !zip.dataset.busy) zip.disabled = t;
+  updateNamePreview();
+}
+
+function setStatus(html) { $("statusTxt").innerHTML = html; }
+
+const drop = $("dropCard"), fileInput = $("file");
+$("browseBtn").onclick = e => { e.stopPropagation(); fileInput.click(); };
+drop.onclick = () => fileInput.click();
+$("changeBtn").onclick = () => fileInput.click();
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => {
+  e.preventDefault();
+  drop.classList.remove("over");
+  if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+fileInput.onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); };
+
+/* Paste image from clipboard */
+window.addEventListener("paste", e => {
+  const item = [...(e.clipboardData?.items || [])].find(it => it.type.startsWith("image/"));
+  if (item) {
+    const file = item.getAsFile();
+    if (file) { setMode("single"); loadFile(file); }
+  }
+});
+
+/* Synthetic Sample Portrait Generator */
+$("sampleBtn").onclick = async e => {
+  e.stopPropagation();
+  const c = document.createElement("canvas");
+  c.width = 640; c.height = 800;
+  const ctx = c.getContext("2d");
+  const grad = ctx.createLinearGradient(0, 0, 640, 800);
+  grad.addColorStop(0, "#4b6cb7"); grad.addColorStop(1, "#182848");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 640, 800);
+  ctx.fillStyle = "#263238";
+  ctx.beginPath(); ctx.ellipse(320, 790, 230, 190, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = "#d9a077"; ctx.fillRect(272, 500, 96, 130);
+  ctx.fillStyle = "#1c1917";
+  ctx.beginPath(); ctx.ellipse(320, 315, 148, 175, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#e6b08a";
+  ctx.beginPath(); ctx.ellipse(320, 355, 122, 162, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1c1917";
+  ctx.beginPath(); ctx.ellipse(320, 225, 132, 65, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.ellipse(270, 338, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(370, 338, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#2b1b17";
+  ctx.beginPath(); ctx.arc(270, 338, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(370, 338, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#9c5a44"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(320, 420, 34, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+  loadFile(new File([blob], "sample_portrait.jpg", { type: "image/jpeg" }));
+};
+
+async function loadFile(f) {
+  setStatus('<span class="spin"></span>Reading portrait…');
+  let bmp;
+  try { bmp = await createImageBitmap(f, { imageOrientation: "from-image" }); }
+  catch { bmp = await createImageBitmap(f); }
+  const MAX = 1600, sc = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * sc);
+  c.height = Math.round(bmp.height * sc);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  unlinkSingle();
+  img = c;
+  singleName = f.name || "portrait.jpg";
+  $("zoomRange").value = 1.00;
+  $("rRange").value = 0;
+  $("vRange").value = 0;
+  $("hRange").value = 0;
+  singleTone = { b: 0, c: 0 };
+  syncToneUI();
+  $("thumb").src = c.toDataURL("image/jpeg", 0.85);
+  $("dropCard").classList.add("hide");
+  $("stageCard").classList.remove("hide");
+  updateDownloadButtons();
+  await analysePending();
+}
+
+let matteApplied = false, batchMatteDone = false, matteBusy = false;
+
+function engineLabel() {
+  const e = engine();
+  if (e === "rembg") return "rembg " + $("rembgModel").value;
+  if (e === "rbg") return "remove.bg";
+  return "On-device AI";
+}
+
+// Face detection only. The background stays until the user clicks Remove background.
+async function analysePending() {
+  matteApplied = false;
+  singleMattes = {};
+  setStatus('<span class="spin"></span>Detecting face…');
+  try { face = await computeFace(img); } catch { face = { hasFace: false }; }
+  // Crown (top of hair) from a quick colour mask. Only used for Auto-Fit; the photo is not changed.
+  try {
+    const alpha = offlineFallbackAlpha(img);
+    const W = img.width, H = img.height;
+    if (face && face.hasFace) {
+      const c = findCrown(alpha, W, H, face);
+      face.crown = c && c.x !== undefined ? c : null;
+    } else {
+      face = estimateFaceFromMask(alpha, W, H);
+    }
+  } catch {}
+  masked = img;
+  initHeadRange(currentSpec());
+  setStatus(face && face.hasFace ? "✅ Face found. Choose a model, then click Remove background." : "Choose a model, then click Remove background.");
+  setMatteUI();
+  render();
+}
+
+function onEngineChanged() {
+  syncEngineUI();
+  if (mode === "batch") batchMatteDone = false; else matteApplied = false;
+  const box = $("engLocal").closest(".field");
+  box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+  setStatus(`Model set to ${engineLabel()}. Click Remove background to apply.`);
+  setMatteUI();
+}
+
+let cancelRequested = false, currentAbort = null;
+
+function setMatteUI(busy = false) {
+  const isBatch = mode === "batch";
+  const has = isBatch ? batch.some(b => b.img) : !!img;
+  const pending = isBatch ? (has && !batchMatteDone) : (has && !matteApplied);
+  const btn = $("runMatteBtn");
+  btn.disabled = busy;
+  btn.classList.toggle("pending", pending && !busy);
+  btn.textContent = busy ? "Removing…" : pending ? "Remove background" : "Re-run removal";
+  $("cancelMatteBtn").classList.toggle("hide", !busy);
+  const bb = $("batchMatteBtn");
+  bb.disabled = busy || !batch.length;
+  bb.classList.toggle("pending", pending && !busy);
+  const badge = $("matteBadge");
+  badge.classList.toggle("hide", !has);
+  badge.classList.remove("ok", "warn");
+  badge.classList.add(pending ? "warn" : "ok");
+  badge.textContent = pending ? `Model: ${engineLabel()} · not applied` : `Applied: ${engineLabel()}`;
+  const lock = !isBatch && !matteApplied;
+  ['[data-tool="keep"]', '[data-tool="erase"]', '[data-view="split"]'].forEach(sel => {
+    const b = document.querySelector(sel);
+    if (b) { b.disabled = lock; b.title = lock ? "Remove the background first" : b.title; }
+  });
+}
+
+async function runBatchMatte() {
+  const eng = engine();
+  const items = batch.filter(b => b.img && !(b.mattes && b.mattes[eng]));
+  let done = 0;
+  for (const it of items) {
+    if (cancelRequested) break;
+    setStatus(`<span class="spin"></span>Removing backgrounds ${++done}/${items.length}…`);
+    try {
+      const r = await computeItem(it.img, eng);
+      it.masked = r.masked; it.face = r.face; it.mattes = r.mattes;
+      renderBatchItem(it);
+      it.el.querySelector(".ba.after").classList.remove("spinning");
+    } catch {
+      if (cancelRequested) break;
+      if (it.el) it.el.querySelector(".bsum").textContent = "Failed";
+    }
+    updateBatchToolbar();
+  }
+  batchMatteDone = batch.every(b => !b.img || (b.mattes && b.mattes[eng]));
+  setStatus(cancelRequested ? "⏹ Cancelled" : batchMatteDone ? "✅ Backgrounds removed" : "⚠️ Some photos could not be processed");
+}
+
+async function runMatte() {
+  if (matteBusy) return;
+  const has = mode === "batch" ? batch.some(b => b.img) : !!img;
+  if (!has) { setStatus("Add a photo first, then click Remove background."); return; }
+  matteBusy = true;
+  cancelRequested = false;
+  currentAbort = new AbortController();
+  setMatteUI(true);
+  try {
+    if (mode === "batch") await runBatchMatte();
+    else { await analyse(); matteApplied = masked !== img; }
+  } catch (e) {
+    setStatus(cancelRequested ? "⏹ Cancelled" : "⚠️ " + e.message);
+  }
+  matteBusy = false;
+  currentAbort = null;
+  setMatteUI();
+}
+$("runMatteBtn").onclick = () => runMatte();
+$("batchMatteBtn").onclick = () => runMatte();
+$("batchApplyAll").onclick = applyCurrentToAll;
+$("cancelMatteBtn").onclick = () => {
+  cancelRequested = true;
+  if (currentAbort) currentAbort.abort();
+  setStatus("Stopping…");
+};
+
+async function analyse() {
+  const eng = engine();
+  setStatus('<span class="spin"></span>Detecting irises, crown &amp; backdrop…');
+  let r;
+  try { r = await computeItem(img, eng); }
+  catch (e) {
+    if (cancelRequested) { setStatus("⏹ Cancelled"); return; }
+    if (eng !== "local") {
+      setStatus("⚠️ " + e.message + " — falling back to on-device AI.");
+      try { r = await computeItem(img, "local"); } catch (e2) { setStatus("⚠️ " + e2.message); return; }
+    } else { setStatus("⚠️ " + e.message); return; }
+  }
+  masked = r.masked;
+  face = r.face;
+  singleMattes = r.mattes;
+  initHeadRange(currentSpec());
+  setStatus(face && face.hasFace ? "✅ 478 landmarks locked" : "✅ Framed from silhouette");
+  render();
+}
+
+function initHeadRange(sp) {
+  const r = $("headRange");
+  r.min = sp.headMin.toFixed(1);
+  r.max = sp.headMax.toFixed(1);
+  r.step = 0.1;
+  r.value = Math.min(sp.headMax, Math.max(sp.headMin, sp.headDef)).toFixed(1);
+  $("headLbl").textContent = `${sp.headMin.toFixed(0)}–${sp.headMax.toFixed(0)} mm`;
+}
+
+function refresh() {
+  if (mode === "batch") renderBatch();
+  else if (mode === "sheet") renderPrintSheet();
+  else render();
+}
+
+["headRange", "zoomRange", "vRange", "hRange", "rRange"].forEach(id => $(id).addEventListener("input", refresh));
+["level", "showGuides", "keepBg"].forEach(id => $(id).addEventListener("change", refresh));
+
+$("zeroRotBtn").onclick = () => { $("rRange").value = 0; refresh(); };
+
+$("featherRange").addEventListener("input", () => {
+  $("featherVal").textContent = $("featherRange").value + "%";
+  const eng = engine();
+  if (img && singleMattes && singleMattes[eng] && singleMattes[eng].alpha) {
+    const m = singleMattes[eng];
+    m.masked = buildMasked(img, m.alpha, m.userDelta);
+    masked = m.masked;
+  }
+  refresh();
+});
+
+$("brushSize").addEventListener("input", () => { $("brushVal").textContent = $("brushSize").value + " px"; });
+$("resetMaskBtn").onclick = () => {
+  const eng = engine();
+  if (img && singleMattes && singleMattes[eng] && singleMattes[eng].alpha) {
+    const m = singleMattes[eng];
+    m.userDelta.fill(0);
+    m.masked = buildMasked(img, m.alpha, m.userDelta);
+    masked = m.masked;
+    render();
+  }
+};
+
+$("autoAlignBtn").onclick = () => {
+  if (!img) return;
+  $("zoomRange").value = 1.00;
+  $("vRange").value = 0;
+  $("hRange").value = 0;
+  $("rRange").value = 0;
+  initHeadRange(currentSpec());
+  render();
+};
+$("resetPosBtn").onclick = () => {
+  $("zoomRange").value = 1.00;
+  $("vRange").value = 0;
+  $("hRange").value = 0;
+  $("rRange").value = 0;
+  propagateGrid();
+  if (mode === "single") render();
+};
+
+document.querySelectorAll(".floatingDock button[data-view]").forEach(btn => {
+  btn.onclick = () => {
+    viewMode = btn.dataset.view;
+    document.querySelectorAll(".floatingDock button[data-view]").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  };
+});
+
+document.querySelectorAll(".floatingDock button[data-tool]").forEach(btn => {
+  btn.onclick = () => {
+    toolMode = btn.dataset.tool;
+    document.querySelectorAll(".floatingDock button[data-tool]").forEach(b => b.classList.toggle("active", b === btn));
+    preview.classList.remove("mode-zoom", "mode-rotate", "brushing");
+    if (toolMode === "zoom") preview.classList.add("mode-zoom");
+    else if (toolMode === "rotate") preview.classList.add("mode-rotate");
+    else if (toolMode === "keep" || toolMode === "erase") {
+      preview.classList.add("brushing");
+      document.querySelector('.inspTab[data-pane="paneBackdrop"]').click();
+    }
+  };
+});
+
+function syncToneUI() {
+  const t = toneStore();
+  $("brRange").value = t.b; $("coRange").value = t.c;
+  $("brVal").textContent = fmtTone(t.b); $("coVal").textContent = fmtTone(t.c);
+  $("toneScope").textContent = mode === "batch" ? "· bulk" : "";
+}
+["brRange", "coRange"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    const t = toneStore();
+    t.b = +$("brRange").value; t.c = +$("coRange").value;
+    syncToneUI(); refresh();
+  });
+});
+$("toneAuto").onclick = () => {
+  if (mode === "batch") {
+    let n = 0;
+    for (const it of batch) {
+      if (!it.img) continue;
+      const t = autoToneFrom(subjectOf(it));
+      if (t) { it.tone = { ...t }; n++; }
+    }
+    refresh();
+    setStatus(`✨ Auto tone set on ${n} photo${n === 1 ? "" : "s"}`);
+    return;
+  }
+  if (!img) return;
+  const t = autoToneFrom(subjectOf({ img, masked }));
+  if (t) { singleTone = { ...t }; syncToneUI(); refresh(); }
+};
+$("toneReset").onclick = () => {
+  if (mode === "batch") {
+    bulkTone = { b: 0, c: 0 };
+    for (const it of batch) it.tone = { b: 0, c: 0 };
+    syncToneUI(); refresh(); return;
+  }
+  singleTone = { b: 0, c: 0 }; syncToneUI(); refresh();
+};
+
+$("dpi").addEventListener("change", () => { updateNamePreview(); refresh(); });
+specSel.addEventListener("change", () => {
+  const idx = +specSel.value;
+  document.querySelectorAll(".presetBtn").forEach(b => b.classList.toggle("active", +b.dataset.idx === idx));
+  const sp = currentSpec();
+  $("customWrap").classList.toggle("hide", !sp.custom);
+  $("specNote").textContent = sp.note || "";
+  initHeadRange(sp);
+  refresh();
+});
+["cW", "cH", "cHmin", "cHmax"].forEach(id => $(id).addEventListener("input", () => { initHeadRange(currentSpec()); refresh(); }));
+
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").textContent = t === "dark" ? "☀ Light" : "🌙 Dark";
+}
+applyTheme(localStorage.getItem("pp_theme") === "light" ? "light" : "dark");
+$("themeBtn").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("pp_theme", next);
+  applyTheme(next);
+};
+
+/* =========================================================================
+   9. EXPORT, DPI METADATA & ZIP
+   ========================================================================= */
+const LS_NAMEMODE = "pp_namemode", LS_NAMERIGHT = "pp_nameright";
+function fmtStamp() { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
+function baseName(orig) { return ((orig || "passport").replace(/\.[^.]+$/, "").replace(/[^\w\-]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "") || "passport").slice(0, 48); }
+function sanitizeStem(s) { return s.replace(/[^\w.\-]+/g, "_").replace(/_+/g, "_").replace(/^[_.]+|[_.]+$/g, "").slice(0, 64); }
+function nameStem(orig, sp, idx) {
+  const m = localStorage.getItem(LS_NAMEMODE) || "size";
+  const base = baseName(orig), size = `${sp.w}x${sp.h}mm`, n = idx || 1;
+  if (m === "custom") {
+    const left = ($("nameLeft").value || "{name}"), right = $("nameRight").value || "";
+    const raw = right ? left + "_" + right : left;
+    const stamp = fmtStamp();
+    return sanitizeStem(raw.replace(/\{name\}/g, base).replace(/\{##\}/g, String(n).padStart(2, "0")).replace(/\{#\}/g, String(n)).replace(/\{size\}/g, size).replace(/\{country\}/g, SPECS[+specSel.value].id).replace(/\{date\}/g, stamp.split("-")[0])) || base;
+  }
+  const stamp = fmtStamp();
+  const suf = m === "date" ? stamp.split("-")[0] : m === "ts" ? stamp : size;
+  return sanitizeStem(base + "_" + suf);
+}
+function effFormat(req) { return bg === "transparent" ? "png" : req; }
+function updateNamePreview() {
+  const sp = currentSpec(), ext = effFormat("jpg");
+  $("namePreview").textContent = "Preview: " + nameStem(singleName || "portrait.jpg", sp, 1) + "." + ext;
+}
+$("nameMode").addEventListener("change", e => {
+  localStorage.setItem(LS_NAMEMODE, e.target.value);
+  $("customName").classList.toggle("hide", e.target.value !== "custom");
+  updateNamePreview();
+});
+$("nameLeft").addEventListener("dblclick", () => { $("nameLeft").readOnly = false; $("nameLeft").focus(); });
+$("nameLeft").addEventListener("input", updateNamePreview);
+$("nameRight").addEventListener("input", e => { localStorage.setItem(LS_NAMERIGHT, e.target.value); updateNamePreview(); });
+
+function encodeCanvas(canvas, kind, dpi) {
+  return new Promise(resolve => {
+    canvas.toBlob(async blob => {
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      resolve(kind === "jpg" ? setJpegDpi(buf, dpi) : setPngDpi(buf, dpi));
+    }, kind === "jpg" ? "image/jpeg" : "image/png", kind === "jpg" ? 0.95 : undefined);
+  });
+}
+function saveBytes(bytes, name, kind) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: kind === "jpg" ? "image/jpeg" : kind === "png" ? "image/png" : "application/zip" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("topExportBtn").onclick = () => download(bg === "transparent" ? "png" : "jpg");
+$("dlJpg").onclick = () => download("jpg");
+$("dlPng").onclick = () => download("png");
+$("openSheetBtn").onclick = () => setMode("sheet");
+
+async function download(req) {
+  if (!img) return;
+  const kind = effFormat(req), sp = currentSpec(), dpi = +$("dpi").value;
+  const clean = document.createElement("canvas");
+  compositeTo(clean, sp, {
+    img, masked, face, tone: singleTone, zoom: +$("zoomRange").value,
+    vOffMm: +$("vRange").value, hOffMm: +$("hRange").value, rotDeg: +$("rRange").value
+  }, false);
+  const bytes = await encodeCanvas(clean, kind, dpi);
+  saveBytes(bytes, nameStem(singleName, sp, 1) + "." + kind, kind);
+}
+
+function setJpegDpi(buf, dpi) {
+  if (buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF && buf[3] === 0xE0) {
+    buf[13] = 1; buf[14] = (dpi >> 8) & 255; buf[15] = dpi & 255; buf[16] = (dpi >> 8) & 255; buf[17] = dpi & 255;
+  }
+  return buf;
+}
+function setPngDpi(buf, dpi) {
+  const ppm = Math.round(dpi / 0.0254), data = new Uint8Array(9), dv = new DataView(data.buffer);
+  dv.setUint32(0, ppm); dv.setUint32(4, ppm); data[8] = 1;
+  const t = new TextEncoder().encode("pHYs"), chunk = new Uint8Array(21), cdv = new DataView(chunk.buffer);
+  cdv.setUint32(0, 9); chunk.set(t, 4); chunk.set(data, 8);
+  cdv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const ihdrLen = (buf[8] << 24 | buf[9] << 16 | buf[10] << 8 | buf[11]) >>> 0;
+  const insertAt = 16 + ihdrLen + 4;
+  const out = new Uint8Array(buf.length + chunk.length);
+  out.set(buf.subarray(0, insertAt), 0); out.set(chunk, insertAt); out.set(buf.subarray(insertAt), insertAt + chunk.length);
+  return out;
+}
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >> 24) & 255];
+  const parts = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.bytes), sz = f.bytes.length;
+    const local = Uint8Array.from([0x50, 0x4b, 0x03, 0x04, ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(name.length), ...u16(0)]);
+    parts.push(local, name, f.bytes);
+    central.push(Uint8Array.from([0x50, 0x4b, 0x01, 0x02, ...u16(20), ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), name);
+    offset += local.length + name.length + sz;
+  }
+  const cdStart = offset; let cdSize = 0; central.forEach(p => cdSize += p.length);
+  const eocd = Uint8Array.from([0x50, 0x4b, 0x05, 0x06, ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(cdStart), ...u16(0)]);
+  const all = [...parts, ...central, eocd]; let total = 0; all.forEach(p => total += p.length);
+  const out = new Uint8Array(total); let o = 0; for (const p of all) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+/* =========================================================================
+   10. MODE TABS, BATCH & PRINT SHEET
+   ========================================================================= */
+function setMode(m) {
+  if (mode === "single") { syncSingleToItem(); if (m !== "single") leaveItemState(); }
+  mode = m;
+  document.body.dataset.mode = m;
+  document.querySelectorAll("#modeTabs button").forEach(t => t.classList.toggle("active", t.dataset.mode === m));
+  syncBgUI();
+  syncToneUI();
+  updateDownloadButtons();
+  refresh();
+}
+document.querySelectorAll("#modeTabs button").forEach(t => t.onclick = () => setMode(t.dataset.mode));
+
+const bDrop = $("batchDrop"), bFile = $("batchFile");
+$("batchAddBtn").onclick = e => { e.stopPropagation(); bFile.click(); };
+bDrop.onclick = () => bFile.click();
+$("batchAddMore").onclick = () => bFile.click();
+bDrop.addEventListener("dragover", e => { e.preventDefault(); bDrop.classList.add("over"); });
+bDrop.addEventListener("dragleave", () => bDrop.classList.remove("over"));
+bDrop.addEventListener("drop", e => { e.preventDefault(); bDrop.classList.remove("over"); if (e.dataTransfer.files.length) addBatchFiles(e.dataTransfer.files); });
+bFile.onchange = e => { if (e.target.files.length) addBatchFiles(e.target.files); bFile.value = ""; };
+$("batchClear").onclick = () => { batch.length = 0; $("batchGrid").innerHTML = ""; unlinkSingle(); updateBatchToolbar(); };
+$("batchZip").onclick = () => downloadAllZip("jpg");
+$("batchZipPng").onclick = () => downloadAllZip("png");
+
+async function fileToCanvas(f) {
+  let bmp; try { bmp = await createImageBitmap(f, { imageOrientation: "from-image" }); } catch { bmp = await createImageBitmap(f); }
+  const MAX = 1600, sc = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); return c;
+}
+function thumbURL(src, maxH) {
+  const sc = Math.min(1, maxH / src.height);
+  const c = document.createElement("canvas"); c.width = Math.round(src.width * sc); c.height = Math.round(src.height * sc);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.82);
+}
+
+async function addBatchFiles(files) {
+  $("batchToolbar").classList.remove("hide");
+  const list = [...files].filter(f => f.type.startsWith("image/"));
+  const items = list.map(f => { const it = { name: f.name, file: f, outCanvas: document.createElement("canvas") }; batch.push(it); makeCard(it); return it; });
+  updateBatchToolbar();
+  const eng = engine();
+  let done = 0;
+  for (const it of items) {
+    setStatus(`<span class="spin"></span>Batch ${++done}/${items.length}…`);
+    try {
+      it.img = await fileToCanvas(it.file);
+      it.face = await computeFace(it.img); it.masked = it.img; it.mattes = {};
+      batchMatteDone = false;
+      it.el.querySelector(".before").src = thumbURL(it.img, 240);
+      renderBatchItem(it);
+      it.el.querySelector(".ba.after").classList.remove("spinning");
+    } catch { if (it.el) it.el.querySelector(".bsum").textContent = "Failed"; }
+    updateBatchToolbar();
+  }
+  setStatus("✅ Batch ready");
+}
+
+function makeCard(it) {
+  const el = document.createElement("div"); el.className = "bcard";
+  el.innerHTML = `
+    <div class="pair">
+      <div class="ba"><span class="lbl">Before</span><img class="before"></div>
+      <div class="ba after spinning"><span class="lbl">After</span><img class="after"></div>
+    </div>
+    <div class="bname" title="${it.name}">${it.name}</div>
+    <div class="bsum"><span class="note">Processing…</span></div>
+    <div class="bbtns">
+      <button class="dl">JPG</button><button class="dlpng">PNG</button><button class="edit">Edit</button><button class="rm">✕</button>
+    </div>`;
+  const dlOne = async req => {
+    if (!it.img) return;
+    const sp = currentSpec(), kind = effFormat(req);
+    saveBytes(await encodeCanvas(it.outCanvas, kind, +$("dpi").value), nameStem(it.name, sp, batch.indexOf(it) + 1) + "." + kind, kind);
+  };
+  el.querySelector(".dl").onclick = () => dlOne("jpg");
+  el.querySelector(".dlpng").onclick = () => dlOne("png");
+  el.querySelector(".edit").onclick = () => loadIntoSingle(it);
+  el.querySelector(".rm").onclick = () => { const i = batch.indexOf(it); if (i >= 0) batch.splice(i, 1); if (singleItem === it) unlinkSingle(); el.remove(); updateBatchToolbar(); };
+  it.el = el; $("batchGrid").appendChild(el);
+}
+
+function renderBatchItem(it) {
+  if (!it.img) return;
+  const sp = currentSpec();
+  const { tf, outW, outH, pxPerMm } = compositeTo(it.outCanvas, sp, it);
+  it.summary = complianceSummary(sp, outW, outH, pxPerMm, tf);
+  it.el.querySelector("img.after").src = thumbURL(it.outCanvas, 240);
+  it.el.classList.toggle("bad", !it.summary.ok);
+  it.el.querySelector(".bsum").innerHTML = `<span>${it.summary.headMm.toFixed(1)} mm</span><span>${it.summary.ok ? '<span class="tag ok">✓ OK</span>' : '<span class="tag bad">✗ Check</span>'}</span>`;
+}
+function renderBatch() { for (const it of batch) renderBatchItem(it); updateBatchToolbar(); }
+function updateBatchToolbar() {
+  const n = batch.length;
+  $("batchToolbar").classList.toggle("hide", n === 0);
+  const ok = batch.filter(b => b.summary && b.summary.ok).length;
+  $("batchCount").textContent = n ? `${n} photo${n > 1 ? "s" : ""} · ${ok} compliant · grid edits apply to all` : "";
+}
+async function downloadAllZip(req) {
+  const items = batch.filter(b => b.img);
+  if (!items.length) return;
+  const sp = currentSpec(), dpi = +$("dpi").value, kind = effFormat(req), files = [];
+  for (let i = 0; i < items.length; i++) {
+    files.push({ name: nameStem(items[i].name, sp, i + 1) + "." + kind, bytes: await encodeCanvas(items[i].outCanvas, kind, dpi) });
+  }
+  saveBytes(makeZip(files), `passport_photos_${SPECS[+specSel.value].id}_${kind}.zip`, "zip");
+}
+function syncSingleToItem() {
+  if (!singleItem) return;
+  singleItem.zoom = +$("zoomRange").value;
+  singleItem.vOffMm = +$("vRange").value;
+  singleItem.hOffMm = +$("hRange").value;
+  singleItem.rotDeg = +$("rRange").value;
+  singleItem.bg = bg;
+  singleItem.headMm = +$("headRange").value;
+  singleItem.tone = { ...singleTone };
+  singleItem.masked = masked;
+  singleItem.face = face;
+  singleItem.mattes = singleMattes;
+}
+function leaveItemState() {
+  if (!gridState) return;
+  bg = gridState.bg;
+  $("headRange").value = gridState.head;
+  bulkTone = { ...gridState.tone };
+  $("zoomRange").value = gridState.zoom; $("vRange").value = gridState.v;
+  $("hRange").value = gridState.h; $("rRange").value = gridState.r;
+  gridState = null;
+}
+function unlinkSingle() {
+  if (mode === "single") syncSingleToItem();
+  leaveItemState();
+  singleItem = null;
+  $("batchLink").classList.add("hide");
+}
+// Grid view: right-side changes go to every photo.
+function propagateGrid() {
+  if (mode !== "batch") return;
+  const head = +$("headRange").value;
+  const frame = { zoom: +$("zoomRange").value, vOffMm: +$("vRange").value, hOffMm: +$("hRange").value, rotDeg: +$("rRange").value };
+  for (const it of batch) { it.bg = bg; it.headMm = head; it.tone = { ...bulkTone }; Object.assign(it, frame); }
+  refresh();
+}
+function syncBgUI() {
+  swWrap.querySelectorAll(".swatch").forEach((d, i) => d.classList.toggle("active", !!BG_COLORS[i] && BG_COLORS[i].v === bg));
+  $("customColor").value = /^#[0-9a-f]{6}$/i.test(bg) ? bg : "#ffffff";
+}
+// Copy the open photo's settings to every photo, and to the grid defaults.
+function applyCurrentToAll() {
+  if (mode === "single") syncSingleToItem();
+  const src = singleItem;
+  if (!src) { setStatus("Open a photo (Edit), set it up, then click Apply to all."); return; }
+  const srcBg = src.bg ?? bg, srcHead = src.headMm ?? +$("headRange").value, srcTone = src.tone ?? bulkTone;
+  for (const it of batch) {
+    it.zoom = src.zoom; it.vOffMm = src.vOffMm; it.hOffMm = src.hOffMm; it.rotDeg = src.rotDeg;
+    it.bg = srcBg; it.headMm = srcHead; it.tone = { ...srcTone };
+  }
+  const srcFrame = { zoom: src.zoom ?? 1, vOffMm: src.vOffMm ?? 0, hOffMm: src.hOffMm ?? 0, rotDeg: src.rotDeg ?? 0 };
+  if (gridState) {
+    gridState.bg = srcBg; gridState.head = String(srcHead); gridState.tone = { ...srcTone };
+    gridState.zoom = srcFrame.zoom; gridState.v = srcFrame.vOffMm; gridState.h = srcFrame.hOffMm; gridState.r = srcFrame.rotDeg;
+  } else {
+    bg = srcBg; $("headRange").value = srcHead; bulkTone = { ...srcTone };
+    $("zoomRange").value = srcFrame.zoom; $("vRange").value = srcFrame.vOffMm; $("hRange").value = srcFrame.hOffMm; $("rRange").value = srcFrame.rotDeg;
+  }
+  renderBatch(); syncBgUI(); syncToneUI(); updateDownloadButtons();
+  setStatus(`✅ Applied to ${batch.length} photo${batch.length > 1 ? "s" : ""}`);
+}
+$("backToBatch").onclick = () => setMode("batch");
+function loadIntoSingle(it) {
+  if (!it.img) return;
+  if (singleItem && mode === "single") syncSingleToItem();
+  if (!gridState) gridState = { bg, head: $("headRange").value, tone: { ...bulkTone },
+    zoom: $("zoomRange").value, v: $("vRange").value, h: $("hRange").value, r: $("rRange").value };
+  img = it.img; masked = it.masked; face = it.face; singleMattes = it.mattes || {}; singleName = it.name || ""; singleItem = it;
+  matteApplied = !!singleMattes[engine()];
+  bg = it.bg ?? gridState.bg;
+  singleTone = { ...(it.tone || gridState.tone) };
+  $("headRange").value = it.headMm ?? gridState.head;
+  $("thumb").src = thumbURL(it.img, 180);
+  $("dropCard").classList.add("hide"); $("stageCard").classList.remove("hide");
+  $("zoomRange").value = it.zoom || 1.00; $("vRange").value = it.vOffMm || 0; $("hRange").value = it.hOffMm || 0; $("rRange").value = it.rotDeg || 0;
+  $("batchLinkName").textContent = it.name || "photo"; $("batchLink").classList.remove("hide");
+  updateDownloadButtons(); setMode("single");
+}
+
+/* Printable Sheet */
+const PAPERS = { "4x6": { w: 152.4, h: 101.6, label: "4×6 in" }, "5x7": { w: 177.8, h: 127.0, label: "5×7 in" }, "a4": { w: 210.0, h: 297.0, label: "A4" } };
+function renderPrintSheet() {
+  const sc = $("sheetCanvas"), ctx = sc.getContext("2d"), paper = PAPERS[$("sheetPaper").value] || PAPERS["4x6"];
+  const dpi = +$("dpi").value, sp = currentSpec(), gapMm = Math.max(0, +$("sheetGap").value || 0), marks = $("sheetMarks").value, maxCopies = +$("sheetCopies").value || 0;
+  const sheetW = Math.round(paper.w / 25.4 * dpi), sheetH = Math.round(paper.h / 25.4 * dpi);
+  sc.width = sheetW; sc.height = sheetH;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, sheetW, sheetH);
+
+  const sources = [];
+  if (img && face) {
+    const c = document.createElement("canvas");
+    compositeTo(c, sp, { img, masked, face, tone: singleTone, zoom: +$("zoomRange").value, vOffMm: +$("vRange").value, hOffMm: +$("hRange").value, rotDeg: +$("rRange").value }, false);
+    sources.push(c);
+  }
+  for (const it of batch) if (it.img && it.outCanvas && it.outCanvas.width > 0) sources.push(it.outCanvas);
+  if (!sources.length) {
+    ctx.fillStyle = "#667085"; ctx.font = `600 ${Math.round(dpi * 0.14)}px sans-serif`; ctx.textAlign = "center";
+    ctx.fillText("Upload a photo in Photo Editor or Batch Resizer first", sheetW / 2, sheetH / 2);
+    $("sheetInfo").textContent = "No photo loaded"; return;
+  }
+
+  const photoW = Math.round(sp.w / 25.4 * dpi), photoH = Math.round(sp.h / 25.4 * dpi), gapPx = Math.round(gapMm / 25.4 * dpi), marginPx = Math.round(4 / 25.4 * dpi);
+  const cols = Math.max(1, Math.floor((sheetW - 2 * marginPx + gapPx) / (photoW + gapPx)));
+  const rows = Math.max(1, Math.floor((sheetH - 2 * marginPx + gapPx) / (photoH + gapPx)));
+  const count = maxCopies > 0 ? Math.min(cols * rows, maxCopies) : cols * rows;
+  const startX = Math.round((sheetW - (cols * photoW + (cols - 1) * gapPx)) / 2), startY = Math.round((sheetH - (rows * photoH + (rows - 1) * gapPx)) / 2);
+
+  let placed = 0;
+  for (let r = 0; r < rows && placed < count; r++) {
+    for (let c = 0; c < cols && placed < count; c++) {
+      const x = startX + c * (photoW + gapPx), y = startY + r * (photoH + gapPx);
+      ctx.drawImage(sources[placed % sources.length], x, y, photoW, photoH);
+      if (marks === "border") { ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = Math.max(1, dpi / 150); ctx.strokeRect(x, y, photoW, photoH); }
+      else if (marks === "crop") {
+        const tick = Math.round(dpi * 0.08); ctx.strokeStyle = "#475569"; ctx.lineWidth = Math.max(1, dpi / 180); ctx.beginPath();
+        ctx.moveTo(x - tick, y); ctx.lineTo(x + tick / 2, y); ctx.moveTo(x, y - tick); ctx.lineTo(x, y + tick / 2);
+        ctx.moveTo(x + photoW + tick, y); ctx.lineTo(x + photoW - tick / 2, y); ctx.moveTo(x + photoW, y - tick); ctx.lineTo(x + photoW, y + tick / 2);
+        ctx.moveTo(x - tick, y + photoH); ctx.lineTo(x + tick / 2, y + photoH); ctx.moveTo(x, y + photoH + tick); ctx.lineTo(x, y + photoH - tick / 2);
+        ctx.moveTo(x + photoW + tick, y + photoH); ctx.lineTo(x + photoW - tick / 2, y + photoH); ctx.moveTo(x + photoW, y + photoH + tick); ctx.lineTo(x + photoW, y + photoH - tick / 2);
+        ctx.stroke();
+      }
+      placed++;
+    }
+  }
+  $("sheetInfo").textContent = `${placed} copies (${cols}×${rows}) on ${paper.label} at ${dpi} DPI`;
+}
+["sheetPaper", "sheetCopies", "sheetGap", "sheetMarks"].forEach(id => $(id).addEventListener("input", renderPrintSheet));
+$("dlSheetJpg").onclick = async () => { renderPrintSheet(); const dpi = +$("dpi").value; saveBytes(await encodeCanvas($("sheetCanvas"), "jpg", dpi), `passport_sheet_${$("sheetPaper").value}_${dpi}dpi.jpg`, "jpg"); };
+$("dlSheetPng").onclick = async () => { renderPrintSheet(); const dpi = +$("dpi").value; saveBytes(await encodeCanvas($("sheetCanvas"), "png", dpi), `passport_sheet_${$("sheetPaper").value}_${dpi}dpi.png`, "png"); };
+
+/* =========================================================================
+   11. REMOVE.BG KEY MANAGER & BOOT
+   ========================================================================= */
+function renderKeyList() {
+  const ks = getKeys(), aid = activeId() || (ks[0] && ks[0].id);
+  $("keyCount").textContent = ks.length ? `(${ks.length})` : "";
+  const wrap = $("keyList"); wrap.innerHTML = "";
+  for (const k of ks) {
+    const b = balances[k.id], active = k.id === aid;
+    const row = document.createElement("div"); row.className = "keyRow" + (active ? " active" : "");
+    row.innerHTML = `<span class="kname">${(k.name && k.name.trim()) || maskKey(k.key)}</span><span class="bal">${b ? `${b.free ?? 0}/50 free` : "—"}</span><button class="sm use">${active ? "✓" : "Use"}</button><button class="sm rm">✕</button>`;
+    row.querySelector(".use").onclick = () => { setActiveId(k.id); renderKeyList(); };
+    row.querySelector(".rm").onclick = () => { setKeys(getKeys().filter(x => x.id !== k.id)); renderKeyList(); };
+    wrap.appendChild(row);
+  }
+}
+function syncEngineUI() {
+  const m = localStorage.getItem(LS_ENGINE) || "local";
+  $("engLocal").checked = m === "local";
+  $("engRbg").checked = m === "rbg";
+  $("engRembg").checked = m === "rembg";
+  $("rbgKeyWrap").classList.toggle("hide", m !== "rbg");
+  $("rembgWrap").classList.toggle("hide", m !== "rembg");
+  renderKeyList();
+}
+$("engLocal").onchange = $("engRbg").onchange = $("engRembg").onchange = () => {
+  const m = $("engRbg").checked ? "rbg" : $("engRembg").checked ? "rembg" : "local";
+  localStorage.setItem(LS_ENGINE, m);
+  syncEngineUI();
+  onEngineChanged();
+};
+$("rembgModel").onchange = () => {
+  localStorage.setItem(LS_REMBG_MODEL, $("rembgModel").value);
+  clearRembgCache();
+  onEngineChanged();
+};
+$("rbgSave").onclick = () => {
+  const v = $("rbgKey").value.trim(); if (!v) return;
+  const ks = getKeys(), id = newId(); ks.push({ id, key: v, name: $("rbgName").value.trim() }); setKeys(ks);
+  if (!activeId()) setActiveId(id);
+  $("rbgKey").value = ""; $("rbgName").value = ""; syncEngineUI(); refreshBalance({ id, key: v }).then(renderKeyList);
+};
+$("rbgRefresh").onclick = () => Promise.all(getKeys().map(refreshBalance)).then(renderKeyList);
+
+syncEngineUI();
+specSel.dispatchEvent(new Event("change"));
+updateNamePreview();
+if (!IS_HTTP) setAiBadge("Offline Mode (Use HTTP for MediaPipe)", "warn");
+else if (WEBGL) setAiBadge("MediaPipe WebGL Ready", "ok");
+else setAiBadge("WASM CPU Fallback Ready", "warn");
+/* ---------- Simple / Advanced view ---------- */
+function applyView(mode) {
+  const simple = mode === "simple";
+  document.body.classList.toggle("simple", simple);
+  [
+    document.querySelector('[data-tool="keep"]'), document.querySelector('[data-tool="erase"]'),
+    document.querySelector('[data-view="split"]'),
+    $("featherRange").closest(".field"), $("brushSize").closest(".field"),
+    $("brRange").closest(".field"), $("engRbg").closest("label"), $("rbgKeyWrap"),
+  ].forEach(el => el && el.classList.toggle("adv", simple));
+  if (simple) {
+    document.querySelector('[data-tool="pan"]')?.click();
+    if (document.querySelector('[data-view="split"]')?.classList.contains("active"))
+      document.querySelector('[data-view="processed"]')?.click();
+  }
+  $("viewBtn").textContent = simple ? "Advanced view" : "Simple view";
+}
+$("viewBtn").onclick = () => {
+  const simple = !document.body.classList.contains("simple");
+  localStorage.setItem("pp_view", simple ? "simple" : "advanced");
+  applyView(simple ? "simple" : "advanced");
+};
+applyView(localStorage.getItem("pp_view") === "advanced" ? "advanced" : "simple");
+setMatteUI();
+
+/* ---------- rembg models from the server .env ---------- */
+fetch("/api/config").then(r => r.ok ? r.json() : null).then(cfg => {
+  const models = (cfg && cfg.rembgModels) || [];
+  if (!models.length) { $("engRembg").closest("label").classList.add("hide"); $("engRembg").closest("label").nextElementSibling.classList.add("hide"); return; }
+  const sel = $("rembgModel");
+  sel.innerHTML = "";
+  for (const m of models) sel.add(new Option(m, m));
+  const saved = localStorage.getItem(LS_REMBG_MODEL);
+  sel.value = models.includes(saved) ? saved : models[0];
+  localStorage.setItem(LS_REMBG_MODEL, sel.value);
+  syncEngineUI();
+}).catch(() => { $("engRembg").closest("label").classList.add("hide"); });
+/* ---------- Re-fit the preview when the screen size or orientation changes ---------- */
+let resizeTimer = null;
+const onScreenChange = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(refresh, 120); };
+window.addEventListener("resize", onScreenChange);
+window.addEventListener("orientationchange", onScreenChange);
+
+/* ---------- Grid vs single-edit scope ---------- */
+swWrap.addEventListener("click", propagateGrid);
+$("customColor").addEventListener("input", propagateGrid);
+["headRange", "brRange", "coRange", "zoomRange", "vRange", "hRange", "rRange"].forEach(id => $(id).addEventListener("input", propagateGrid));
+$("applyAllLink").onclick = applyCurrentToAll;
+syncBgUI();
+</script>
+</body>
+</html>

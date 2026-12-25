@@ -1,0 +1,10 @@
+services:
+  rembg-studio:
+    build: .
+    env_file: .env
+    ports:
+      - "${HOST_PORT:-8000}:${PORT:-8000}"
+    volumes:
+      # Keeps downloaded rembg models between container rebuilds
+      - ./models:/app/models
+    restart: unless-stopped
