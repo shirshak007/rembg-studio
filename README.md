@@ -4,8 +4,6 @@
 
 ![Passport photo editor](docs/screenshot.png)
 
-> Add a screenshot at `docs/screenshot.png`, or delete this line.
-
 ## Features
 
 - **Automatic face framing:** detects the face and head, then sets head size, eye line and crown position for the chosen country.
